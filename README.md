@@ -24,7 +24,7 @@ ledger, reports).
 | Offline-first submission (IndexedDB outbox, idempotent sync) | ✅ Implemented (see docs/phase-6.md) |
 | Cash verification: journey/fare estimate, vendor & witness confirmation, flags | ✅ Implemented (see docs/phase-7.md) |
 | Budgets, bank CSV import (deduped), reconciliation | ✅ Implemented (see docs/phase-8.md) |
-| Reports, dashboards, deployment hardening | 📋 Planned (Phase 9) |
+| Reports, dashboards, CSV export, CI, e2e smoke tests, deployment guide | ✅ Implemented (see docs/phase-9.md) |
 
 Nothing above marked "planned" is implemented yet.
 

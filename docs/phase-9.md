@@ -1,0 +1,49 @@
+# Phase 9 — Reports, dashboards, testing, deployment
+
+## Reports & dashboard
+
+Per workspace (`/dashboard/[workspaceId]/reports`):
+
+- Claimed vs approved (with approval rate), pending approvals
+- Reimbursements outstanding, cash advances outstanding
+- Ledger income, open verification flags, unmatched bank rows
+- Recharts: approved spend last 6 months (bar), by category (pie)
+- Category breakdown + top submitters
+- **CSV export** of all expenses (claimed vs approved, journey details)
+
+## Testing
+
+```bash
+npm test            # Vitest unit tests (money, approvals, ledger, offline,
+                    # verification, bank CSV, budgets, reports…)
+npm run test:e2e    # Playwright smoke tests (needs: npx playwright install)
+```
+
+GitHub Actions CI (`.github/workflows/ci.yml`) runs on every push/PR:
+install → prisma generate + validate → typecheck → unit tests → build.
+
+## Deployment (Vercel + Neon/Supabase + R2)
+
+1. **Database:** create a free PostgreSQL on Neon or Supabase; copy the
+   connection string.
+2. **Storage:** create a private Cloudflare R2 (or S3) bucket + API keys.
+3. **Vercel:** import `garg-madhav/smartspend`, set environment variables:
+   `DATABASE_URL`, `AUTH_SECRET` (long random), `S3_BUCKET`,
+   `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_ENDPOINT`, `S3_REGION`,
+   optional `OPENAI_API_KEY`.
+4. **Migrations:** run once against production:
+   `DATABASE_URL=... npm run db:deploy`
+   (creates all tables from `prisma/migrations` — generate the first
+   migration locally with `npm run db:migrate` if none exists yet).
+5. **Verify:** open the deployed URL, check `/api/health` returns
+   `{"ok":true}`, register, create a workspace, run the full flow:
+   expense → approve → payment → reimbursement → advance → budget →
+   bank import → reports.
+
+## Honest status
+
+All 9 phases are implemented in code with unit tests. What still needs a
+real environment to verify: live PostgreSQL migrations, S3/R2 uploads,
+OpenAI extraction, Playwright e2e against a running app, and the Vercel
+deploy itself. Treat the first real run as integration testing and fix
+what surfaces — that is normal, not failure.

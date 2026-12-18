@@ -24,7 +24,8 @@
     "prisma": "^6.0.0",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0"
+    "vitest": "^2.1.0",
+    "@playwright/test": "^1.49.0"
   },
   "name": "smartspend",
   "private": true,
@@ -38,7 +39,9 @@
     "start": "next start",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "test:e2e": "playwright test",
+    "db:deploy": "prisma migrate deploy"
   },
   "version": "0.1.0"
 }
