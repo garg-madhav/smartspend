@@ -55,7 +55,7 @@ export function AppShell({
             </p>
           </div>
         </div>
-        <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-col lg:overflow-visible">
+        <nav className="hidden gap-1 overflow-x-auto px-3 pb-4 sm:flex lg:flex-col lg:overflow-visible">
           {NAV.map((item) => {
             const href = base + item.path;
             const active =
@@ -84,7 +84,21 @@ export function AppShell({
           <p className="mt-2 truncate text-sm font-medium">{userName}</p>
         </div>
       </aside>
-      <div className="min-w-0 flex-1">{children}</div>
+      <div className="min-w-0 flex-1 pb-20 sm:pb-0">{children}</div>
+      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/10 bg-slate-950/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+        {NAV.slice(0, 5).map((item) => {
+          const href = base + item.path;
+          const active = item.path === "" ? pathname === base : pathname.startsWith(href);
+          const Icon = item.icon;
+          return (
+            <Link key={item.label} href={href}
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-2 text-[10px] font-medium ${active ? "text-emerald-300" : "text-slate-400"}`}>
+              <Icon className={`h-5 w-5 ${active ? item.color : ""}`} />
+              {item.label.split(" ")[0]}
+            </Link>
+          );
+        })}
+      </nav>
     </div>
   );
 }

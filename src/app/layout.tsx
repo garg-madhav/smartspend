@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ServiceWorker } from "@/components/service-worker";
 
@@ -7,6 +7,13 @@ export const metadata: Metadata = {
   description:
     "Multi-tenant expense management and small-business finance for clubs, teams, startups and small businesses.",
   manifest: "/manifest.webmanifest",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#064e3b",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
