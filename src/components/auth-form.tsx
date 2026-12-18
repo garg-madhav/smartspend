@@ -15,9 +15,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [error, setError] = useState<string | null>(null);
   const [otpStep, setOtpStep] = useState<{ email: string; password: string; devCode?: string } | null>(null);
   const [otp, setOtp] = useState("");
+  const [showVerifyHelp, setShowVerifyHelp] = useState(false);
   const {
     register,
     handleSubmit,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     resolver: zodResolver(mode === "register" ? registerSchema : loginSchema) as never,
@@ -36,7 +38,24 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         setError(data.error ?? "Could not create account");
         return;
       }
-      setOtpStep({ email: values.email, password: values.password, devCode: data.devCode });
+      // Only show the code screen when a code can actually reach the user.
+      // Before email sending is configured (or if sending failed), no code
+      // arrives, so go straight to sign-in instead of a dead-end screen.
+      if (data.otpSent || data.devCode) {
+        setOtpStep({ email: values.email, password: values.password, devCode: data.devCode });
+        return;
+      }
+      const result = await signIn("credentials", {
+        email: values.email,
+        password: values.password,
+        redirect: false,
+      });
+      if (result?.error) {
+        setError("Account created, but the verification email could not be sent. Please sign in, or try again in a few minutes.");
+        return;
+      }
+      router.push("/dashboard");
+      router.refresh();
       return;
     }
     const result = await signIn("credentials", {
@@ -45,7 +64,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       redirect: false,
     });
     if (result?.error) {
-      setError("Invalid email or password");
+      setError("Invalid email or password — or your email is not verified yet.");
+      setShowVerifyHelp(true);
       return;
     }
     router.push("/dashboard");
@@ -63,6 +83,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     const result = await signIn("credentials", { email: otpStep.email, password: otpStep.password, redirect: false });
     if (result?.error) { setError("Verified ✓ Now sign in."); setOtpStep(null); return; }
     router.push("/dashboard"); router.refresh();
+  }
+  // Recovery for accounts created before email verification was switched on:
+  // they cannot sign in until verified, so let them request a code here.
+  async function requestCodeFromLogin() {
+    const email = getValues("email");
+    const password = getValues("password");
+    if (!email) { setError("Enter your email first, then tap this again."); return; }
+    const res = await fetch("/api/auth/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { setError(data.error ?? "Could not send a code. Please try again in a minute."); return; }
+    if (!data.sent && !data.devCode) { setError("Email sending is not set up yet, so no code can arrive. You can sign in without verification for now."); return; }
+    setError(null);
+    setOtpStep({ email, password, devCode: data.devCode });
   }
   async function resendOtp() {
     if (!otpStep) return;
@@ -116,6 +149,11 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       >
         {isSubmitting ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}
       </button>
+      {mode === "login" && showVerifyHelp && (
+        <button type="button" onClick={requestCodeFromLogin} className="w-full text-sm font-semibold text-emerald-300">
+          Email not verified? Send me a verification code
+        </button>
+      )}
     </form>
   );
 }
