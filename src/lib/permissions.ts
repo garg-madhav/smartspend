@@ -25,6 +25,8 @@ const PERMISSIONS: Record<string, WorkspaceRole[]> = {
   "report:view": ["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"],
 };
 
-export function can(role: WorkspaceRole, permission: keyof typeof PERMISSIONS): boolean {
+export type Permission = keyof typeof PERMISSIONS;
+
+export function can(role: WorkspaceRole, permission: Permission): boolean {
   return PERMISSIONS[permission]?.includes(role) ?? false;
 }

@@ -21,3 +21,28 @@ export const createExpenseSchema = z.object({
 });
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;
+
+export const registerSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(8).max(128),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  password: z.string().min(1),
+});
+
+export const inviteMemberSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  role: z.enum(["ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),
+});
+
+export const acceptInvitationSchema = z.object({
+  token: z.string().min(10),
+});
+
+export const updateMemberRoleSchema = z.object({
+  memberId: z.string().cuid(),
+  role: z.enum(["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),
+});

@@ -30,9 +30,12 @@ export default function Home() {
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500 text-white">₹</span>
           SmartSpend
         </div>
-        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800">
-          Phase 1 foundation — in development
-        </span>
+        <nav className="flex items-center gap-3 text-sm font-medium">
+          <a href="/login" className="text-slate-700">Sign in</a>
+          <a href="/register" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-white">
+            Create account
+          </a>
+        </nav>
       </header>
 
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-10">

@@ -16,7 +16,7 @@ ledger, reports).
 | Money helpers (integer paise) + unit tests | ✅ Implemented & tested |
 | Role/permission model, Zod validation schemas | ✅ Implemented (library level) |
 | Prisma schema: users, workspaces, members, invitations, settings, expenses, audit log | ✅ Designed (Phase 1) |
-| Auth, workspace CRUD, invitations UI | 🚧 Phase 1 — next |
+| Auth (Auth.js email/password), workspaces, invitations, role checks | ✅ Implemented (needs PostgreSQL to run; see docs/phase-1.md) |
 | Receipt upload + AI extraction | 📋 Planned (Phase 2) |
 | Approvals, payment allocations | 📋 Planned (Phase 3) |
 | Reimbursements, cash advances | 📋 Planned (Phase 4) |
@@ -45,7 +45,7 @@ Nothing above marked "planned" is implemented yet.
 ## Tech stack
 
 Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui (to be added) ·
-PostgreSQL · Prisma · Auth.js (Phase 1) · React Hook Form + Zod ·
+PostgreSQL · Prisma · Auth.js · React Hook Form + Zod ·
 OpenAI Vision (Phase 2) · S3-compatible storage · Recharts · Lucide ·
 Vitest + Playwright · Vercel. Modular monolith, not microservices.
 
