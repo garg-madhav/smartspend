@@ -1,0 +1,136 @@
+import { db } from "@/lib/db";
+import { duesSummary, dueStatus, eventSummary, sponsorshipStatus } from "@/lib/college";
+import { HttpError, requireWorkspaceMember } from "./workspaces";
+
+export async function createEvent(
+  userId: string,
+  workspaceId: string,
+  input: { name: string; description?: string; venue?: string; startsOn: string; endsOn?: string; budgetPaise: number },
+) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  return db.clubEvent.create({
+    data: {
+      workspaceId,
+      name: input.name,
+      description: input.description,
+      venue: input.venue,
+      startsOn: new Date(input.startsOn),
+      endsOn: input.endsOn ? new Date(input.endsOn) : null,
+      budgetPaise: input.budgetPaise,
+    },
+  });
+}
+
+export async function listEvents(userId: string, workspaceId: string) {
+  await requireWorkspaceMember(userId, workspaceId);
+  const events = await db.clubEvent.findMany({
+    where: { workspaceId },
+    include: {
+      expenses: { select: { status: true, claimedAmountPaise: true, approvedAmountPaise: true } },
+      sponsorships: { select: { promisedPaise: true, receivedPaise: true } },
+    },
+    orderBy: { startsOn: "asc" },
+  });
+  return events.map((e) => ({
+    id: e.id, name: e.name, description: e.description, venue: e.venue,
+    startsOn: e.startsOn, endsOn: e.endsOn, status: e.status,
+    expenseCount: e.expenses.length,
+    summary: eventSummary({ budgetPaise: e.budgetPaise, expenses: e.expenses, sponsorships: e.sponsorships }),
+  }));
+}
+
+/** Tag (or untag) an expense to a college event. */
+export async function tagExpenseEvent(userId: string, workspaceId: string, expenseId: string, eventId: string | null) {
+  await requireWorkspaceMember(userId, workspaceId, "expense:create");
+  const expense = await db.expense.findFirst({ where: { id: expenseId, workspaceId } });
+  if (!expense) throw new HttpError(404, "Expense not found");
+  if (eventId) {
+    const event = await db.clubEvent.findFirst({ where: { id: eventId, workspaceId } });
+    if (!event) throw new HttpError(404, "Event not found");
+  }
+  return db.expense.update({ where: { id: expenseId }, data: { eventId } });
+}
+
+export async function createSponsorship(
+  userId: string,
+  workspaceId: string,
+  input: { sponsorName: string; contactName?: string; promisedPaise: number; eventId?: string; note?: string },
+) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  if (input.promisedPaise <= 0) throw new HttpError(400, "Promised amount must be positive");
+  if (input.eventId) {
+    const event = await db.clubEvent.findFirst({ where: { id: input.eventId, workspaceId } });
+    if (!event) throw new HttpError(404, "Event not found");
+  }
+  return db.sponsorship.create({ data: { workspaceId, ...input } });
+}
+
+export async function recordSponsorshipReceipt(userId: string, workspaceId: string, sponsorshipId: string, amountPaise: number) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  if (amountPaise <= 0) throw new HttpError(400, "Amount must be positive");
+  const sponsorship = await db.sponsorship.findFirst({ where: { id: sponsorshipId, workspaceId } });
+  if (!sponsorship) throw new HttpError(404, "Sponsorship not found");
+  const receivedPaise = sponsorship.receivedPaise + amountPaise;
+  return db.sponsorship.update({
+    where: { id: sponsorshipId },
+    data: { receivedPaise, status: sponsorshipStatus(sponsorship.promisedPaise, receivedPaise) },
+  });
+}
+
+export async function listSponsorships(userId: string, workspaceId: string) {
+  await requireWorkspaceMember(userId, workspaceId);
+  return db.sponsorship.findMany({
+    where: { workspaceId },
+    include: { event: { select: { name: true } } },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
+/** Create dues for every current member for a period (idempotent per member). */
+export async function createDuesForAllMembers(userId: string, workspaceId: string, periodLabel: string, amountPaise: number) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  if (amountPaise <= 0) throw new HttpError(400, "Amount must be positive");
+  const members = await db.workspaceMember.findMany({ where: { workspaceId } });
+  let created = 0;
+  for (const m of members) {
+    const existing = await db.membershipDue.findUnique({
+      where: { workspaceId_userId_periodLabel: { workspaceId, userId: m.userId, periodLabel } },
+    });
+    if (!existing) {
+      await db.membershipDue.create({ data: { workspaceId, userId: m.userId, periodLabel, amountPaise } });
+      created += 1;
+    }
+  }
+  return { created, members: members.length };
+}
+
+export async function recordDuePayment(userId: string, workspaceId: string, dueId: string, amountPaise: number) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  if (amountPaise <= 0) throw new HttpError(400, "Amount must be positive");
+  const due = await db.membershipDue.findFirst({ where: { id: dueId, workspaceId } });
+  if (!due) throw new HttpError(404, "Due not found");
+  if (due.status === "WAIVED") throw new HttpError(400, "This due was waived");
+  const paidPaise = Math.min(due.paidPaise + amountPaise, due.amountPaise);
+  return db.membershipDue.update({
+    where: { id: dueId },
+    data: { paidPaise, status: dueStatus(due.amountPaise, paidPaise) },
+  });
+}
+
+export async function waiveDue(userId: string, workspaceId: string, dueId: string, note: string) {
+  await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  if (!note.trim()) throw new HttpError(400, "A waiver needs a reason");
+  const due = await db.membershipDue.findFirst({ where: { id: dueId, workspaceId } });
+  if (!due) throw new HttpError(404, "Due not found");
+  return db.membershipDue.update({ where: { id: dueId }, data: { status: "WAIVED", note } });
+}
+
+export async function listDues(userId: string, workspaceId: string) {
+  await requireWorkspaceMember(userId, workspaceId);
+  const dues = await db.membershipDue.findMany({
+    where: { workspaceId },
+    include: { user: { select: { name: true, email: true } } },
+    orderBy: [{ periodLabel: "desc" }, { createdAt: "asc" }],
+  });
+  return { dues, summary: duesSummary(dues) };
+}

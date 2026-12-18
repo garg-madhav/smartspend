@@ -51,6 +51,7 @@ model User {
   reimbursementPayments ReimbursementPayment[] @relation("ReimbursementPayer")
   expenseSplits ExpenseSplit[] @relation("SplitMember")
   recurringExpenses RecurringExpense[] @relation("RecurringCreator")
+  membershipDues MembershipDue[] @relation("DueMember")
   advancesGiven    CashAdvance[] @relation("AdvanceGivenBy")
   advancesReceived CashAdvance[] @relation("AdvanceReceivedBy")
   settlementsCreated CashAdvanceSettlement[] @relation("SettlementCreator")
@@ -83,6 +84,9 @@ model Workspace {
   receipts    Receipt[]
   auditLogs   AuditLog[]
   recurringExpenses RecurringExpense[]
+  clubEvents  ClubEvent[]
+  sponsorships Sponsorship[]
+  membershipDues MembershipDue[]
 
   @@index([ownerId])
 }
@@ -139,6 +143,7 @@ model Expense {
   merchant      String?
   description   String
   categoryId    String?
+  eventId       String? // college event/fest this expense belongs to (Phase 11)
   // Journey details for travel/cash verification (Phase 7)
   journeyFrom   String?
   journeyTo     String?
@@ -167,6 +172,7 @@ model Expense {
   verificationFlags VerificationFlag[]
   reconciliationMatches ReconciliationMatch[]
   splits      ExpenseSplit[]
+  event       ClubEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -771,4 +777,92 @@ model RecurringExpense {
   category  Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   @@index([workspaceId, active, nextRunOn])
+}
+
+
+// Phase 11: college club features -----------------------------------------
+
+enum ClubEventStatus {
+  PLANNING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+// A fest, workshop, hackathon or trip with its own budget. Expenses tag
+// themselves to an event; sponsorships fund it. Event P&L = received
+// sponsorships + dues collected for it - approved event expenses.
+model ClubEvent {
+  id          String          @id @default(cuid())
+  workspaceId String
+  name        String
+  description String?
+  venue       String?
+  startsOn    DateTime
+  endsOn      DateTime?
+  budgetPaise Int             @default(0)
+  status      ClubEventStatus @default(PLANNING)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  workspace    Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  expenses     Expense[]
+  sponsorships Sponsorship[]
+
+  @@index([workspaceId, startsOn])
+}
+
+enum SponsorshipStatus {
+  PROMISED
+  PARTIALLY_RECEIVED
+  RECEIVED
+}
+
+// "The sponsor promised ₹50,000" vs what actually arrived — the classic
+// fest headache. Partial receipts tracked in paise.
+model Sponsorship {
+  id             String            @id @default(cuid())
+  workspaceId    String
+  eventId        String?
+  sponsorName    String
+  contactName    String?
+  promisedPaise  Int
+  receivedPaise  Int               @default(0)
+  status         SponsorshipStatus @default(PROMISED)
+  note           String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  workspace Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  event     ClubEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, status])
+}
+
+enum DueStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  WAIVED
+}
+
+// Semester membership dues / club fees: who paid, who is pending,
+// partial payments allowed. Waivers need a note (scholarships etc).
+model MembershipDue {
+  id          String    @id @default(cuid())
+  workspaceId String
+  userId      String
+  periodLabel String // e.g. "Odd semester 2026"
+  amountPaise Int
+  paidPaise   Int       @default(0)
+  status      DueStatus @default(PENDING)
+  note        String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation("DueMember", fields: [userId], references: [id])
+
+  @@unique([workspaceId, userId, periodLabel])
+  @@index([workspaceId, status])
 }

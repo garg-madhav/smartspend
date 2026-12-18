@@ -17,6 +17,14 @@ const STYLES: Record<string, string> = {
   OK: "bg-emerald-100 text-emerald-800",
   WARNING: "bg-amber-100 text-amber-800",
   OVER: "bg-red-100 text-red-800",
+  PLANNING: "bg-sky-100 text-sky-800",
+  ONGOING: "bg-violet-100 text-violet-800",
+  COMPLETED: "bg-emerald-100 text-emerald-800",
+  CANCELLED: "bg-slate-200 text-slate-600",
+  PROMISED: "bg-amber-100 text-amber-800",
+  PARTIALLY_RECEIVED: "bg-teal-100 text-teal-800",
+  RECEIVED: "bg-emerald-100 text-emerald-800",
+  WAIVED: "bg-slate-200 text-slate-600",
 };
 
 export function StatusBadge({ status }: { status: string }) {
