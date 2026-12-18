@@ -18,14 +18,17 @@ So the split is:
   `/reimbursement/due` return correct paise results.
 - Website settle-up balances computed by the Python service end to end.
 
-## Migration path (next steps, in order)
-1. Move each calculation endpoint-by-endpoint from TypeScript to Python
-   (done: settle-up; next: event summary, dues summary, verification).
-2. Move database writes behind the Python API (SQLAlchemy + Alembic
-   against the same PostgreSQL), keeping Prisma schema as reference.
-3. Auth in Python (JWT) once data endpoints move.
+## Migration status
+1. ✅ Calculations in Python: settle-up, equal shares, recurring dates,
+   event/dues summaries, sponsorship/due status.
+2. ✅ Database writes in Python (`backend/app/db.py`, psycopg against the
+   same PostgreSQL): create event, sponsorship receipt, create dues,
+   due payment, settle split. Python re-checks membership + finance role
+   on every write; optional `PYTHON_API_TOKEN` internal header.
+3. Next: remaining writes (expenses, approvals, reimbursements,
+   accounting) behind Python the same way.
 4. Deploy Python on Render/Railway/Fly (Vercel is for the frontend);
-   set `PYTHON_API_URL` in Vercel.
+   set `PYTHON_API_URL`, `PYTHON_API_TOKEN` and `DATABASE_URL`.
 
 ## Run locally
 ```bash

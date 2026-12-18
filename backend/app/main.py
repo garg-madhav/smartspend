@@ -170,3 +170,100 @@ class DueStatusIn(BaseModel):
 @app.post("/college/due-status")
 def due_status(body: DueStatusIn) -> dict:
     return {"status": logic.due_status(body.amount_paise, body.paid_paise, body.waived)}
+
+
+# --- Database writes (Python owns these) ------------------------------------
+import os as _os
+
+from fastapi import Header, HTTPException
+
+from . import db as _db
+
+
+def _check_token(token: str | None) -> None:
+    expected = _os.environ.get("PYTHON_API_TOKEN")
+    if expected and token != expected:
+        raise HTTPException(status_code=401, detail="Invalid internal token")
+
+
+def _write(fn, *args):
+    try:
+        result = fn(*args)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return _db.jsonable(result) if isinstance(result, dict) else result
+
+
+class SponsorshipReceiptIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    sponsorship_id: str
+    amount_paise: int
+
+
+@app.post("/db/sponsorship-receipt")
+def db_sponsorship_receipt(body: SponsorshipReceiptIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write(_db.record_sponsorship_receipt, body.user_id, body.workspace_id,
+                  body.sponsorship_id, body.amount_paise)
+
+
+class DuePaymentIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    due_id: str
+    amount_paise: int
+
+
+@app.post("/db/due-payment")
+def db_due_payment(body: DuePaymentIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write(_db.record_due_payment, body.user_id, body.workspace_id,
+                  body.due_id, body.amount_paise)
+
+
+class SettleSplitIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    split_id: str
+
+
+@app.post("/db/settle-split")
+def db_settle_split(body: SettleSplitIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write(_db.settle_split, body.user_id, body.workspace_id, body.split_id)
+
+
+class CreateEventIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    name: str
+    description: str | None = None
+    venue: str | None = None
+    starts_on: str
+    ends_on: str | None = None
+    budget_paise: int = 0
+
+
+@app.post("/db/create-event")
+def db_create_event(body: CreateEventIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write(_db.create_event, body.user_id, body.workspace_id, body.model_dump())
+
+
+class CreateDuesIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    period_label: str
+    amount_paise: int
+
+
+@app.post("/db/create-dues")
+def db_create_dues(body: CreateDuesIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write(_db.create_dues_for_all_members, body.user_id, body.workspace_id,
+                  body.period_label, body.amount_paise)

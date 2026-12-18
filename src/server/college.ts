@@ -9,6 +9,12 @@ export async function createEvent(
   input: { name: string; description?: string; venue?: string; startsOn: string; endsOn?: string; budgetPaise: number },
 ) {
   await requireWorkspaceMember(userId, workspaceId, "finance:manage");
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/create-event", {
+    user_id: userId, workspace_id: workspaceId, name: input.name,
+    description: input.description ?? null, venue: input.venue ?? null,
+    starts_on: input.startsOn, ends_on: input.endsOn ?? null, budget_paise: input.budgetPaise,
+  });
+  if (writtenByPython) return writtenByPython as never;
   return db.clubEvent.create({
     data: {
       workspaceId,
@@ -89,6 +95,10 @@ export async function recordSponsorshipReceipt(userId: string, workspaceId: stri
   if (amountPaise <= 0) throw new HttpError(400, "Amount must be positive");
   const sponsorship = await db.sponsorship.findFirst({ where: { id: sponsorshipId, workspaceId } });
   if (!sponsorship) throw new HttpError(404, "Sponsorship not found");
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/sponsorship-receipt", {
+    user_id: userId, workspace_id: workspaceId, sponsorship_id: sponsorshipId, amount_paise: amountPaise,
+  });
+  if (writtenByPython) return writtenByPython as never;
   const receivedPaise = sponsorship.receivedPaise + amountPaise;
   const fromPython = await pythonPost<{ status: string }>("/college/sponsorship-status", {
     promised_paise: sponsorship.promisedPaise, received_paise: receivedPaise,
@@ -110,6 +120,10 @@ export async function listSponsorships(userId: string, workspaceId: string) {
 export async function createDuesForAllMembers(userId: string, workspaceId: string, periodLabel: string, amountPaise: number) {
   await requireWorkspaceMember(userId, workspaceId, "finance:manage");
   if (amountPaise <= 0) throw new HttpError(400, "Amount must be positive");
+  const writtenByPython = await pythonPost<{ created: number; members: number }>("/db/create-dues", {
+    user_id: userId, workspace_id: workspaceId, period_label: periodLabel, amount_paise: amountPaise,
+  });
+  if (writtenByPython) return writtenByPython;
   const members = await db.workspaceMember.findMany({ where: { workspaceId } });
   let created = 0;
   for (const m of members) {
@@ -130,6 +144,10 @@ export async function recordDuePayment(userId: string, workspaceId: string, dueI
   const due = await db.membershipDue.findFirst({ where: { id: dueId, workspaceId } });
   if (!due) throw new HttpError(404, "Due not found");
   if (due.status === "WAIVED") throw new HttpError(400, "This due was waived");
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/due-payment", {
+    user_id: userId, workspace_id: workspaceId, due_id: dueId, amount_paise: amountPaise,
+  });
+  if (writtenByPython) return writtenByPython as never;
   const paidPaise = Math.min(due.paidPaise + amountPaise, due.amountPaise);
   const fromPython = await pythonPost<{ status: string }>("/college/due-status", {
     amount_paise: due.amountPaise, paid_paise: paidPaise,

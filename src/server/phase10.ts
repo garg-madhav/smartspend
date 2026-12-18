@@ -70,6 +70,10 @@ export async function settleSplit(userId: string, workspaceId: string, splitId: 
   if (split.userId !== userId && split.expense.submittedById !== userId) {
     throw new HttpError(403, "Only the member who owes, or who paid, can settle this share");
   }
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/settle-split", {
+    user_id: userId, workspace_id: workspaceId, split_id: splitId,
+  });
+  if (writtenByPython) return writtenByPython as never;
   return db.expenseSplit.update({
     where: { id: splitId },
     data: { status: "SETTLED", settledAt: new Date() },

@@ -11,7 +11,7 @@ export async function pythonPost<T>(path: string, body: unknown): Promise<T | nu
   try {
     const res = await fetch(`${BASE}${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", ...(process.env.PYTHON_API_TOKEN ? { "x-internal-token": process.env.PYTHON_API_TOKEN } : {}) },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(3000),
     });
