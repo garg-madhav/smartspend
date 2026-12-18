@@ -86,7 +86,7 @@ export async function completeReceipt(userId: string, workspaceId: string, recei
 
   return db.receipt.update({
     where: { id: receiptId },
-    data: { status: "UPLOADED", extractionStatus, extractedData },
+    data: { status: "UPLOADED", extractionStatus, extractedData: extractedData ?? undefined },
   });
 }
 

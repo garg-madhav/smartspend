@@ -5,6 +5,8 @@ import type { NextAuthConfig } from "next-auth";
  * Providers that need the database live in auth.ts.
  */
 export const authConfig = {
+  // Required outside Vercel's auto-detection (local dev, Docker, other hosts).
+  trustHost: true,
   pages: { signIn: "/login" },
   session: { strategy: "jwt" },
   providers: [],

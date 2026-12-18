@@ -65,13 +65,13 @@ export async function runVerificationChecks(
   for (const flag of flags) {
     await db.verificationFlag.upsert({
       where: { expenseId_type: { expenseId, type: flag.type } },
-      update: { severity: flag.severity, details: flag.details },
+      update: { severity: flag.severity, details: flag.details as never },
       create: {
         workspaceId,
         expenseId,
         type: flag.type,
         severity: flag.severity,
-        details: flag.details,
+        details: flag.details as never,
       },
     });
   }

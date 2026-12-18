@@ -22,6 +22,7 @@ const PERMISSIONS: Record<string, WorkspaceRole[]> = {
   "expense:approve": ["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER"],
   "reimbursement:pay": ["OWNER", "ADMIN", "FINANCE_MANAGER"],
   "account:manage": ["OWNER", "ADMIN", "FINANCE_MANAGER"],
+  "finance:manage": ["OWNER", "ADMIN", "FINANCE_MANAGER"],
   "report:view": ["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"],
 };
 

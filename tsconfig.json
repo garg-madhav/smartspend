@@ -30,6 +30,8 @@
     "target": "ES2017"
   },
   "exclude": [
+    "e2e",
+    "playwright.config.ts",
     "node_modules"
   ],
   "include": [

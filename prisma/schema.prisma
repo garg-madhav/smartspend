@@ -206,6 +206,7 @@ model Category {
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   expenses  Expense[]
+  budgets   Budget[]
 
   @@unique([workspaceId, name])
   @@index([workspaceId])
@@ -304,12 +305,6 @@ model Payment {
   payer       User?               @relation("PaymentPayer", fields: [payerUserId], references: [id])
   createdBy   User                @relation("PaymentCreator", fields: [createdById], references: [id])
   allocations PaymentAllocation[]
-  reimbursements Reimbursement[]
-  advanceSettlements CashAdvanceSettlement[]
-  witnesses   ExpenseWitness[]
-  vendorConfirmations VendorConfirmation[]
-  verificationFlags VerificationFlag[]
-  reconciliationMatches ReconciliationMatch[]
 
   @@index([workspaceId, paidAt])
 }
@@ -508,6 +503,7 @@ model JournalEntry {
   reversedBy JournalEntry?  @relation("JournalReversal")
   createdBy  User           @relation("JournalCreator", fields: [createdById], references: [id])
   lines      JournalLine[]
+  reconciliationMatches ReconciliationMatch[]
 
   @@index([workspaceId, entryDate])
   @@index([workspaceId, sourceType, sourceId])
@@ -524,8 +520,6 @@ model JournalLine {
 
   journalEntry  JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
   ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
-  bankImports   BankStatementImport[]
-  bankTransactions BankTransaction[]
 
   @@index([workspaceId, ledgerAccountId])
   @@index([journalEntryId])
@@ -637,6 +631,7 @@ model Budget {
   createdById String
   createdAt   DateTime     @default(now())
 
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   category  Category? @relation(fields: [categoryId], references: [id])
   createdBy User      @relation("BudgetCreator", fields: [createdById], references: [id])
 

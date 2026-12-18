@@ -44,8 +44,14 @@ install → prisma generate + validate → typecheck → unit tests → build.
 
 ## Honest status
 
-All 9 phases are implemented in code with unit tests. What still needs a
-real environment to verify: live PostgreSQL migrations, S3/R2 uploads,
-OpenAI extraction, Playwright e2e against a running app, and the Vercel
-deploy itself. Treat the first real run as integration testing and fix
-what surfaces — that is normal, not failure.
+All 9 phases are implemented and were integration-tested on 2026-12-18
+against a real PostgreSQL + production build: register/login, workspace,
+invite, expense (₹200 claim, ₹150 fare estimate), idempotent retry, cash
+payment, verification flag, vendor confirmation, partial approval ₹150,
+reimbursement ₹150 paid in parts, cash advance + confirmed return, bank
+account/income journal, trial balance, budget spent, bank CSV import +
+dedupe + auto-match, CSV export, tenant isolation. Bugs found and fixed
+in that run: Prisma relation fields on wrong models, missing
+`finance:manage` permission, Auth.js `trustHost`, report ledger relation
+name, JSON null handling. Still unverified: live S3/R2 uploads, OpenAI
+extraction, Playwright e2e, and the Vercel deploy itself.

@@ -32,7 +32,7 @@ export async function getWorkspaceReport(actorId: string, workspaceId: string) {
     db.bankTransaction.count({ where: { workspaceId, status: "UNMATCHED" } }),
     db.ledgerAccount.findMany({
       where: { workspaceId },
-      include: { journalLines: true },
+      include: { lines: true },
     }),
   ]);
 
@@ -63,8 +63,8 @@ export async function getWorkspaceReport(actorId: string, workspaceId: string) {
     ledgerAccounts
       .filter((a) => a.type === type)
       .reduce((sum, account) => {
-        const debit = account.journalLines.reduce((s, l) => s + l.debitPaise, 0);
-        const credit = account.journalLines.reduce((s, l) => s + l.creditPaise, 0);
+        const debit = account.lines.reduce((s, l) => s + l.debitPaise, 0);
+        const credit = account.lines.reduce((s, l) => s + l.creditPaise, 0);
         return sum + (type === "INCOME" ? credit - debit : debit - credit);
       }, 0);
 
