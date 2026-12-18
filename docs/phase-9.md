@@ -19,7 +19,9 @@ npm test            # Vitest unit tests (money, approvals, ledger, offline,
 npm run test:e2e    # Playwright smoke tests (needs: npx playwright install)
 ```
 
-GitHub Actions CI (`.github/workflows/ci.yml`) runs on every push/PR:
+GitHub Actions CI template is in `docs/ci-workflow.yml` — copy it to
+`.github/workflows/ci.yml` in the GitHub web UI (the Muse GitHub App
+lacks workflow-file permission, so it could not push that path). It runs:
 install → prisma generate + validate → typecheck → unit tests → build.
 
 ## Deployment (Vercel + Neon/Supabase + R2)
