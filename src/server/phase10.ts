@@ -27,7 +27,10 @@ export async function splitExpense(
     throw new HttpError(400, "Every split member must belong to this workspace");
   }
   const total = expense.approvedAmountPaise ?? expense.claimedAmountPaise;
-  const shares = equalShares(total, unique.length);
+  const fromPython = await pythonPost<{ shares_paise: number[] }>("/splits/equal-shares", {
+    total_paise: total, member_count: unique.length,
+  });
+  const shares = fromPython?.shares_paise ?? equalShares(total, unique.length);
   await db.$transaction(async (tx) => {
     await tx.expenseSplit.deleteMany({ where: { expenseId, status: "OPEN" } });
     await tx.expenseSplit.createMany({
@@ -154,9 +157,15 @@ export async function runDueRecurring(userId: string, workspaceId: string) {
           expenseDate: fresh.nextRunOn,
         },
       });
+      const fromPython = await pythonPost<{ next_run_on: string }>("/recurring/next-run", {
+        from_date: fresh.nextRunOn.toISOString().slice(0, 10), frequency: item.frequency,
+      });
       await tx.recurringExpense.update({
         where: { id: item.id },
-        data: { nextRunOn: nextRunDate(fresh.nextRunOn, item.frequency), lastRunAt: new Date() },
+        data: {
+          nextRunOn: fromPython ? new Date(fromPython.next_run_on) : nextRunDate(fresh.nextRunOn, item.frequency),
+          lastRunAt: new Date(),
+        },
       });
       created += 1;
     });

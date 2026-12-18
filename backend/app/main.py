@@ -149,3 +149,24 @@ class DuesSummaryIn(BaseModel):
 @app.post("/college/dues-summary")
 def dues_summary(body: DuesSummaryIn) -> dict:
     return logic.dues_summary([d.model_dump() for d in body.dues])
+
+
+class SponsorshipStatusIn(BaseModel):
+    promised_paise: int
+    received_paise: int
+
+
+@app.post("/college/sponsorship-status")
+def sponsorship_status(body: SponsorshipStatusIn) -> dict:
+    return {"status": logic.sponsorship_status(body.promised_paise, body.received_paise)}
+
+
+class DueStatusIn(BaseModel):
+    amount_paise: int
+    paid_paise: int
+    waived: bool = False
+
+
+@app.post("/college/due-status")
+def due_status(body: DueStatusIn) -> dict:
+    return {"status": logic.due_status(body.amount_paise, body.paid_paise, body.waived)}
