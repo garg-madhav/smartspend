@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   BarChart3,
   Building2,
-  ChevronsRight,
+  Menu,
   GraduationCap,
   Landmark,
   LayoutDashboard,
@@ -127,19 +127,30 @@ export function AppShell({
 
   return (
     <div className="min-h-screen">
-      <aside className="fixed inset-y-0 left-0 z-40 w-[68px] border-r border-white/10 bg-gradient-to-b from-slate-950 via-[#06231f] to-slate-950 shadow-2xl lg:w-64">
-        <div className="relative h-full lg:hidden">
-          {sidebarBody(false)}
-          <button
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="absolute -right-3 top-24 flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-600 text-white shadow-lg shadow-teal-600/40 active:scale-90"
-          >
-            <ChevronsRight className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="hidden h-full lg:block">{sidebarBody(true)}</div>
+      {/* Laptop/Mac: permanent side bar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-white/10 bg-gradient-to-b from-slate-950 via-[#06231f] to-slate-950 shadow-2xl lg:block">
+        {sidebarBody(true)}
       </aside>
+
+      {/* Mobile/tablet: one clean screen, side bar only when opened */}
+      <header className="sticky top-0 z-40 flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-slate-950 via-[#06231f] to-slate-950 px-4 py-3 shadow-lg lg:hidden">
+        <button
+          onClick={() => setOpen(true)}
+          aria-label="Open side menu"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-sky-600 text-white shadow-lg shadow-teal-600/40 active:scale-90"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-300 via-teal-500 to-sky-600 font-extrabold text-white shadow">₹</span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-extrabold leading-tight text-white">SmartSpend</p>
+          <p className="truncate text-xs text-slate-400">{workspaceName}</p>
+        </div>
+        <Link href={`${base}/expenses/new`} aria-label="New expense"
+          className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-fuchsia-500 to-indigo-600 text-white shadow-lg shadow-fuchsia-600/40 active:scale-90">
+          <Plus className="h-5 w-5" />
+        </Link>
+      </header>
 
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden">
@@ -157,7 +168,7 @@ export function AppShell({
         </div>
       )}
 
-      <div className="min-w-0 pl-[68px] lg:pl-64">{children}</div>
+      <div className="min-w-0 lg:pl-64">{children}</div>
       <style>{`@keyframes slidein{from{transform:translateX(-100%)}to{transform:translateX(0)}}`}</style>
     </div>
   );
