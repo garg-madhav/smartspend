@@ -170,3 +170,38 @@ def dues_summary(dues: list[dict]) -> dict:
         "pending_members": sum(1 for d in active if d["paid_paise"] < d["amount_paise"]),
         "paid_members": sum(1 for d in active if d["paid_paise"] >= d["amount_paise"]),
     }
+
+
+def upi_pay_link(upi_id: str, name: str, amount_paise: int, note: str) -> str:
+    """Build a UPI deep link (upi://pay) so anyone can pay in one tap.
+    Amount is integer paise, converted exactly to rupees with 2 decimals."""
+    from urllib.parse import quote
+    rupees = f"{amount_paise // 100}.{amount_paise % 100:02d}"
+    return (f"upi://pay?pa={quote(upi_id)}&pn={quote(name)}"
+            f"&am={rupees}&cu=INR&tn={quote(note)}")
+
+def gst_input_credit(expenses: list[dict]) -> dict:
+    """GST paid on approved expenses = input credit the business can claim.
+    Only approved expenses with GST recorded count; pending/rejected do not."""
+    rows = [e for e in expenses if e.get("status") in ("APPROVED", "PARTIALLY_APPROVED") and e.get("gst_paise")]
+    return {"count": len(rows), "total_gst_paise": sum(e["gst_paise"] for e in rows)}
+
+def duplicate_suspects(expenses: list[dict]) -> list[dict]:
+    """Same submitter + same amount + same merchant (case-insensitive) within
+    7 days = possible duplicate claim. A prompt to check, never an accusation."""
+    out = []
+    for i, a in enumerate(expenses):
+        for b in expenses[i + 1:]:
+            if (a["submitted_by_id"] == b["submitted_by_id"]
+                    and a["claimed_amount_paise"] == b["claimed_amount_paise"]
+                    and (a.get("merchant") or "").strip().lower() == (b.get("merchant") or "").strip().lower()
+                    and (a.get("merchant") or "").strip()
+                    and abs(a["expense_date_ts"] - b["expense_date_ts"]) <= 7 * 86400):
+                out.append({"a": a["id"], "b": b["id"]})
+    return out
+
+def approval_reminders(expenses: list[dict], now_ts: int, stale_days: int = 3) -> list[dict]:
+    """Pending claims older than stale_days that approvers may have forgotten."""
+    return [{"id": e["id"], "days_waiting": (now_ts - e["created_at_ts"]) // 86400}
+            for e in expenses if e.get("status") == "PENDING"
+            and now_ts - e["created_at_ts"] >= stale_days * 86400]

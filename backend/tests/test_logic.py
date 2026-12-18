@@ -68,3 +68,33 @@ def test_college_summaries():
     ])
     assert dues == {"total_due_paise": 100000, "collected_paise": 50000,
                     "pending_members": 1, "paid_members": 1}
+
+
+def test_upi_pay_link():
+    link = logic.upi_pay_link("arjun@okhdfc", "Arjun", 15000, "Auto fare")
+    assert link.startswith("upi://pay?pa=arjun%40okhdfc")
+    assert "am=150.00" in link and "cu=INR" in link
+
+def test_gst_input_credit_only_approved():
+    rows = [
+        {"status": "APPROVED", "gst_paise": 18000},
+        {"status": "PENDING", "gst_paise": 9000},
+        {"status": "REJECTED", "gst_paise": 5000},
+        {"status": "PARTIALLY_APPROVED", "gst_paise": 2000},
+        {"status": "APPROVED", "gst_paise": None},
+    ]
+    assert logic.gst_input_credit(rows) == {"count": 2, "total_gst_paise": 20000}
+
+def test_duplicate_suspects():
+    base = {"submitted_by_id": "u1", "claimed_amount_paise": 125000, "merchant": "Canteen", "expense_date_ts": 1000000}
+    rows = [dict(base, id="a"), dict(base, id="b", expense_date_ts=1000000 + 86400),
+            dict(base, id="c", merchant="Other"), dict(base, id="d", expense_date_ts=1000000 + 30 * 86400)]
+    pairs = logic.duplicate_suspects(rows)
+    assert {"a": "a", "b": "b"} in pairs and len(pairs) == 1
+
+def test_approval_reminders():
+    now = 10 * 86400
+    rows = [{"id": "old", "status": "PENDING", "created_at_ts": 0},
+            {"id": "new", "status": "PENDING", "created_at_ts": now - 86400},
+            {"id": "done", "status": "APPROVED", "created_at_ts": 0}]
+    assert logic.approval_reminders(rows, now) == [{"id": "old", "days_waiting": 10}]

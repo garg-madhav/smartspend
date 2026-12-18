@@ -36,6 +36,7 @@ model User {
   // Null for OAuth-only users. Never store a plain-text password.
   passwordHash String?
   emailVerified DateTime?
+  upiId     String? // for UPI pay links (Phase 12)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -149,6 +150,7 @@ model Expense {
   journeyTo     String?
   distanceMeters Int?
   estimatedFarePaise Int?
+  gstPaise  Int? // GST included in the bill, for input-credit report (Phase 12)
   expenseDate   DateTime
   currency      String        @default("INR")
   claimedAmountPaise  Int

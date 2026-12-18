@@ -13,6 +13,8 @@ import {
   ReturnCashForm,
 } from "@/components/finance-forms";
 import { StatusBadge } from "@/components/status-badge";
+import { UpiIdForm } from "@/components/phase12-forms";
+import { upiPayLink } from "@/lib/phase12";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,7 @@ export default async function FinancePage({
     throw error;
   }
 
+  const me = await db.user.findUnique({ where: { id: session.user.id }, select: { upiId: true } });
   const [reimbursements, advances, members] = await Promise.all([
     listReimbursements(session.user.id, workspaceId),
     listCashAdvances(session.user.id, workspaceId),
@@ -124,6 +127,11 @@ export default async function FinancePage({
         })}
       </div>
 
+      <section className="mt-8 rounded-2xl border border-fuchsia-400/20 bg-gradient-to-br from-fuchsia-500/10 to-white/[0.04] p-5 backdrop-blur">
+        <h2 className="font-semibold">📱 Get reimbursed by UPI</h2>
+        <p className="mb-3 mt-1 text-sm text-slate-300">Save your UPI ID once — then anyone who owes you can pay in one tap from this page.</p>
+        <UpiIdForm current={me?.upiId ?? null} />
+      </section>
       <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-semibold">Reimbursements owed</h2>
@@ -164,6 +172,12 @@ export default async function FinancePage({
                     <dd className="mt-0.5 font-semibold">{formatINR(r.remainingPaise)}</dd>
                   </div>
                 </dl>
+                {r.remainingPaise > 0 && r.beneficiary.upiId && (
+                  <a href={upiPayLink(r.beneficiary.upiId, r.beneficiary.name ?? r.beneficiary.email, r.remainingPaise, `SmartSpend reimbursement: ${r.expense.merchant ?? r.expense.description}`)}
+                    className="mt-3 inline-flex rounded-2xl bg-gradient-to-r from-violet-500 to-fuchsia-600 px-4 py-2.5 font-bold text-white shadow-lg shadow-fuchsia-900/40 active:scale-95">
+                    📱 Pay {formatINR(r.remainingPaise)} by UPI
+                  </a>
+                )}
                 {canPay && r.remainingPaise > 0 && (
                   <div className="mt-4 rounded-xl bg-white/[0.04] p-4">
                     <PayReimbursementForm

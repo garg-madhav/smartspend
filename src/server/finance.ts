@@ -76,7 +76,7 @@ export async function listReimbursements(userId: string, workspaceId: string) {
   const rows = await db.reimbursement.findMany({
     where: { workspaceId },
     include: {
-      beneficiary: { select: { name: true, email: true } },
+      beneficiary: { select: { id: true, name: true, email: true, upiId: true } },
       expense: { select: { id: true, description: true, merchant: true } },
       payments: { orderBy: { paidAt: "asc" } },
     },

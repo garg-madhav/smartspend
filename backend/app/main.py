@@ -380,3 +380,34 @@ def db_create_advance(body: CreateAdvanceIn, x_internal_token: str | None = Head
     _check_token(x_internal_token)
     return _write_core(_core.create_cash_advance, body.user_id, body.workspace_id,
                        body.received_by_id, body.amount_paise, body.purpose)
+
+
+class UpiLinkRequest(BaseModel):
+    upi_id: str
+    name: str
+    amount_paise: int
+    note: str
+
+@app.post("/upi/pay-link")
+def upi_link(req: UpiLinkRequest):
+    return {"link": logic.upi_pay_link(req.upi_id, req.name, req.amount_paise, req.note)}
+
+class GstRequest(BaseModel):
+    expenses: list[dict]
+
+@app.post("/reports/gst-input-credit")
+def gst_credit(req: GstRequest):
+    return logic.gst_input_credit(req.expenses)
+
+@app.post("/reports/duplicate-suspects")
+def duplicates(req: GstRequest):
+    return {"pairs": logic.duplicate_suspects(req.expenses)}
+
+class ReminderRequest(BaseModel):
+    expenses: list[dict]
+    now_ts: int
+    stale_days: int = 3
+
+@app.post("/reports/approval-reminders")
+def reminders(req: ReminderRequest):
+    return {"reminders": logic.approval_reminders(req.expenses, req.now_ts, req.stale_days)}

@@ -4,6 +4,7 @@ import { auth } from "@/server/auth";
 import { formatINR } from "@/lib/money";
 import { ReportCharts } from "@/components/report-charts";
 import { getWorkspaceReport } from "@/server/reports";
+import { phase12Insights } from "@/server/phase12";
 
 export default async function ReportsPage({
   params,
@@ -14,6 +15,7 @@ export default async function ReportsPage({
   if (!session?.user?.id) redirect("/login");
   const { workspaceId } = await params;
   const report = await getWorkspaceReport(session.user.id, workspaceId);
+  const insights = await phase12Insights(session.user.id, workspaceId);
   const t = report.totals;
 
   const cards = [
@@ -81,6 +83,25 @@ export default async function ReportsPage({
           </ul>
         </section>
       </div>
+      <section className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="rounded-3xl border border-emerald-400/25 bg-gradient-to-br from-emerald-500/15 to-white/[0.04] p-5 backdrop-blur">
+          <h2 className="font-bold">🧾 GST input credit</h2>
+          <p className="mt-2 text-3xl font-extrabold">{formatINR(insights.gst.totalGstPaise)}</p>
+          <p className="mt-1 text-sm text-slate-300">GST on {insights.gst.count} approved expense(s) — claimable as input credit. Record GST on bills to grow this.</p>
+        </div>
+        <div className="rounded-3xl border border-amber-400/25 bg-gradient-to-br from-amber-500/15 to-white/[0.04] p-5 backdrop-blur">
+          <h2 className="font-bold">⏰ Approval reminders</h2>
+          {insights.reminders.length === 0 ? <p className="mt-2 text-sm text-slate-300">No claim has waited 3+ days. Approvers are on top of it 🎉</p> :
+            <ul className="mt-2 space-y-2 text-sm">{insights.reminders.map((r) => (
+              <li key={r.id}><Link className="text-amber-200 underline" href={`/dashboard/${workspaceId}/expenses/${r.id}`}>{r.expense.merchant ?? r.expense.description}</Link> — {formatINR(r.expense.claimedAmountPaise)}, waiting {r.daysWaiting} days</li>))}</ul>}
+        </div>
+        <div className="rounded-3xl border border-rose-400/25 bg-gradient-to-br from-rose-500/15 to-white/[0.04] p-5 backdrop-blur">
+          <h2 className="font-bold">🔍 Possible duplicates</h2>
+          {insights.dupPairs.length === 0 ? <p className="mt-2 text-sm text-slate-300">No same-amount, same-shop claims within 7 days. Clean books ✓</p> :
+            <ul className="mt-2 space-y-2 text-sm">{insights.dupPairs.map((p, i) => (
+              <li key={i}>{p.a.merchant} {formatINR(p.a.claimedAmountPaise)} claimed twice by {p.a.submittedBy.name ?? p.a.submittedBy.email} — please check, it may be genuine.</li>))}</ul>}
+        </div>
+      </section>
     </main>
   );
 }
