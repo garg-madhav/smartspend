@@ -43,19 +43,19 @@ export default function Home() {
       </header>
 
       <section className="mx-auto max-w-6xl px-6 pb-16 pt-10">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">
-          For clubs, teams, startups & small businesses
+        <p className="inline-flex rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-emerald-300">
+          💸 Team expense & money management
         </p>
         <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
-          Team expenses and business finance,{" "}
+          Your team spends money.{" "}
           <span className="text-shimmer bg-gradient-to-r from-emerald-300 via-teal-200 to-fuchsia-300 bg-clip-text text-transparent">
-            in one trustworthy place.
+            SmartSpend tracks every rupee.
           </span>
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-slate-300">
-          Submit expenses with receipts, get them approved, track who paid and how,
-          settle cash advances, and keep proper books — without confusing approval,
-          payment and reimbursement.
+          A member pays for travel, food or printing → adds the expense with a photo →
+          the manager approves it → SmartSpend calculates exactly how much to pay back.
+          No confusion, no lost receipts, no cash misuse.
         </p>
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <ExpenseDemo />
@@ -74,6 +74,21 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-6 pb-10">
+        <h2 className="text-2xl font-bold">How it works — in 4 simple steps</h2>
+        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {[["1","🧾","Add expense","Arjun paid ₹200 for an auto. He adds it with journey details — even offline."],["2","✅","Manager approves","The approver checks and approves ₹150. Claimed and approved stay separate."],["3","💸","Get paid back","SmartSpend shows ₹150 is owed to Arjun. Pay in parts or full — tracked."],["4","📊","See everything","Budgets, reports, cash advances and proper books update automatically."]].map(([n,emoji,title,text])=>(
+            <div key={n} className="rounded-3xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur transition hover:-translate-y-1">
+              <div className="flex items-center justify-between"><span className="text-3xl">{emoji}</span><span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-600 font-extrabold text-white">{n}</span></div>
+              <h3 className="mt-4 font-bold">{title}</h3><p className="mt-1 text-sm text-slate-300">{text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-col items-start gap-3 rounded-3xl bg-gradient-to-r from-emerald-500/20 via-teal-500/10 to-fuchsia-500/20 p-5 ring-1 ring-white/10 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-semibold">New here? Create a free workspace for your club or team in under a minute.</p>
+          <a href="/register" className="shrink-0 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-600 px-5 py-3 font-bold text-white shadow-lg shadow-teal-600/40 transition active:scale-95">Start free →</a>
+        </div>
+      </section>
       <section className="mx-auto max-w-6xl px-6 pb-10">
         <h2 className="text-2xl font-bold">Made for every kind of team</h2>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
