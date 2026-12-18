@@ -10,6 +10,7 @@ import {
   WifiOff,
 } from "lucide-react";
 import { ExpenseDemo } from "@/components/expense-demo";
+import { heroArt } from "@/lib/artwork";
 
 const features = [
   { icon: Users, title: "Workspaces & roles", text: "Owner, Admin, Finance Manager, Approver, Member and Viewer — with strict isolation between workspaces.", status: "Live", color: "from-emerald-400 to-teal-600" },
@@ -24,7 +25,10 @@ const features = [
 
 export default function Home() {
   return (
-    <main>
+    <main className="relative overflow-hidden">
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[560px] opacity-70"
+        style={{ backgroundImage: `linear-gradient(180deg, rgba(5,11,20,.35), #050b14 92%), url(${heroArt})`, backgroundSize: "cover", backgroundPosition: "center" }} />
+      <div className="relative">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2 font-bold">
           <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/30">₹</span>
@@ -42,9 +46,9 @@ export default function Home() {
         <p className="text-sm font-semibold uppercase tracking-wide text-emerald-600">
           For clubs, teams, startups & small businesses
         </p>
-        <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
+        <h1 className="mt-3 max-w-3xl text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-6xl">
           Team expenses and business finance,{" "}
-          <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-600 bg-clip-text text-transparent">
+          <span className="text-shimmer bg-gradient-to-r from-emerald-300 via-teal-200 to-fuchsia-300 bg-clip-text text-transparent">
             in one trustworthy place.
           </span>
         </h1>
@@ -70,6 +74,17 @@ export default function Home() {
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-6 pb-10">
+        <h2 className="text-2xl font-bold">Made for every kind of team</h2>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[["🎓","College clubs","from-rose-500 to-orange-500"],["🚀","Startups","from-violet-500 to-indigo-600"],["🏪","Small business","from-amber-500 to-orange-600"],["🎉","Events & fests","from-fuchsia-500 to-pink-600"],["👥","Teams","from-sky-500 to-blue-600"],["💸","Cash advances","from-emerald-500 to-teal-600"]].map(([emoji,label,grad],i)=>(
+            <div key={label} className={`animate-pop rounded-3xl bg-gradient-to-br ${grad} p-4 shadow-xl transition hover:-translate-y-1`} style={{animationDelay:`${i*70}ms`}}>
+              <div className="animate-floaty text-3xl">{emoji}</div>
+              <p className="mt-8 font-bold text-white">{label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <h2 className="text-2xl font-bold">Everything your team money needs</h2>
         <p className="mt-1 text-slate-300">One place for expenses, approvals, reimbursements, cash advances, budgets and proper books.</p>
@@ -90,6 +105,6 @@ export default function Home() {
       <footer className="border-t border-white/10 py-8 text-center text-sm text-slate-400">
         SmartSpend — a portfolio SaaS project, built step by step.
       </footer>
-    </main>
+    </div></main>
   );
 }
