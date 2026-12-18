@@ -56,6 +56,9 @@ model User {
   journalEntries   JournalEntry[] @relation("JournalCreator")
   witnessRequests  ExpenseWitness[] @relation("ExpenseWitnessUser")
   vendorConfirmations VendorConfirmation[] @relation("VendorConfirmationCreator")
+  budgetsCreated Budget[] @relation("BudgetCreator")
+  bankImports    BankStatementImport[] @relation("BankImporter")
+  reconciliationMatches ReconciliationMatch[] @relation("ReconciliationMatcher")
   auditLogs      AuditLog[]
 }
 
@@ -73,6 +76,7 @@ model Workspace {
   invitations WorkspaceInvitation[]
   settings    WorkspaceSettings?
   expenses    Expense[]
+  budgets     Budget[]
   categories  Category[]
   receipts    Receipt[]
   auditLogs   AuditLog[]
@@ -158,6 +162,7 @@ model Expense {
   witnesses   ExpenseWitness[]
   vendorConfirmations VendorConfirmation[]
   verificationFlags VerificationFlag[]
+  reconciliationMatches ReconciliationMatch[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -304,6 +309,7 @@ model Payment {
   witnesses   ExpenseWitness[]
   vendorConfirmations VendorConfirmation[]
   verificationFlags VerificationFlag[]
+  reconciliationMatches ReconciliationMatch[]
 
   @@index([workspaceId, paidAt])
 }
@@ -474,6 +480,8 @@ model FinancialAccount {
   createdAt           DateTime             @default(now())
 
   ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+  bankImports   BankStatementImport[]
+  bankTransactions BankTransaction[]
 
   @@index([workspaceId])
 }
@@ -516,6 +524,8 @@ model JournalLine {
 
   journalEntry  JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
   ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+  bankImports   BankStatementImport[]
+  bankTransactions BankTransaction[]
 
   @@index([workspaceId, ledgerAccountId])
   @@index([journalEntryId])
@@ -606,4 +616,98 @@ model VerificationFlag {
 
   @@unique([expenseId, type])
   @@index([workspaceId, status])
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  CUSTOM
+}
+
+model Budget {
+  id          String       @id @default(cuid())
+  workspaceId String
+  categoryId  String?
+  name        String
+  period      BudgetPeriod @default(MONTHLY)
+  limitPaise  Int
+  startsOn    DateTime
+  endsOn      DateTime
+  createdById String
+  createdAt   DateTime     @default(now())
+
+  category  Category? @relation(fields: [categoryId], references: [id])
+  createdBy User      @relation("BudgetCreator", fields: [createdById], references: [id])
+
+  @@index([workspaceId, startsOn, endsOn])
+}
+
+enum BankImportStatus {
+  COMPLETED
+  FAILED
+}
+
+model BankStatementImport {
+  id                 String           @id @default(cuid())
+  workspaceId        String
+  financialAccountId String
+  fileName           String
+  status             BankImportStatus @default(COMPLETED)
+  rowCount           Int              @default(0)
+  duplicateCount     Int              @default(0)
+  importedById       String
+  createdAt          DateTime         @default(now())
+
+  financialAccount FinancialAccount  @relation(fields: [financialAccountId], references: [id])
+  importedBy       User              @relation("BankImporter", fields: [importedById], references: [id])
+  transactions     BankTransaction[]
+
+  @@index([workspaceId, createdAt])
+}
+
+enum BankTransactionStatus {
+  UNMATCHED
+  MATCHED
+  IGNORED
+}
+
+model BankTransaction {
+  id                 String                @id @default(cuid())
+  workspaceId        String
+  importId           String
+  financialAccountId String
+  transactionDate    DateTime
+  description        String
+  amountPaise        Int // signed: credit positive, debit negative
+  balancePaise       Int?
+  reference          String?
+  dedupeHash         String
+  status             BankTransactionStatus @default(UNMATCHED)
+  createdAt          DateTime              @default(now())
+
+  import           BankStatementImport  @relation(fields: [importId], references: [id], onDelete: Cascade)
+  financialAccount FinancialAccount     @relation(fields: [financialAccountId], references: [id])
+  match            ReconciliationMatch?
+
+  @@unique([workspaceId, financialAccountId, dedupeHash])
+  @@index([workspaceId, status, transactionDate])
+}
+
+model ReconciliationMatch {
+  id                String   @id @default(cuid())
+  workspaceId       String
+  bankTransactionId String   @unique
+  journalEntryId    String?
+  expenseId         String?
+  note              String?
+  matchedById       String
+  createdAt         DateTime @default(now())
+
+  bankTransaction BankTransaction @relation(fields: [bankTransactionId], references: [id], onDelete: Cascade)
+  journalEntry    JournalEntry?   @relation(fields: [journalEntryId], references: [id])
+  expense         Expense?        @relation(fields: [expenseId], references: [id])
+  matchedBy       User            @relation("ReconciliationMatcher", fields: [matchedById], references: [id])
+
+  @@index([workspaceId])
 }

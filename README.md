@@ -23,7 +23,7 @@ ledger, reports).
 | Financial accounts, double-entry ledger, trial balance | ✅ Implemented (see docs/phase-5.md) |
 | Offline-first submission (IndexedDB outbox, idempotent sync) | ✅ Implemented (see docs/phase-6.md) |
 | Cash verification: journey/fare estimate, vendor & witness confirmation, flags | ✅ Implemented (see docs/phase-7.md) |
-| Budgets, bank import, reconciliation | 📋 Planned (Phase 8) |
+| Budgets, bank CSV import (deduped), reconciliation | ✅ Implemented (see docs/phase-8.md) |
 | Reports, dashboards, deployment hardening | 📋 Planned (Phase 9) |
 
 Nothing above marked "planned" is implemented yet.

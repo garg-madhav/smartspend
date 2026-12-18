@@ -133,3 +133,25 @@ export const updateMemberRoleSchema = z.object({
   memberId: z.string().cuid(),
   role: z.enum(["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),
 });
+
+export const createBudgetSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+  categoryId: z.string().cuid().optional(),
+  period: z.enum(["MONTHLY", "QUARTERLY", "YEARLY", "CUSTOM"]).default("MONTHLY"),
+  limitPaise: z.number().int().positive(),
+  startsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  endsOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+
+export const importBankCsvSchema = z.object({
+  financialAccountId: z.string().cuid(),
+  fileName: z.string().trim().min(1).max(200),
+  csv: z.string().min(1).max(2_000_000),
+});
+
+export const matchBankTransactionSchema = z.object({
+  journalEntryId: z.string().cuid().optional(),
+  expenseId: z.string().cuid().optional(),
+  ignore: z.boolean().optional(),
+  note: z.string().trim().max(500).optional(),
+});
