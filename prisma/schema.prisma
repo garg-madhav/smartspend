@@ -49,6 +49,8 @@ model User {
   paymentsCreated  Payment[] @relation("PaymentCreator")
   reimbursementsOwed Reimbursement[] @relation("ReimbursementBeneficiary")
   reimbursementPayments ReimbursementPayment[] @relation("ReimbursementPayer")
+  expenseSplits ExpenseSplit[] @relation("SplitMember")
+  recurringExpenses RecurringExpense[] @relation("RecurringCreator")
   advancesGiven    CashAdvance[] @relation("AdvanceGivenBy")
   advancesReceived CashAdvance[] @relation("AdvanceReceivedBy")
   settlementsCreated CashAdvanceSettlement[] @relation("SettlementCreator")
@@ -80,6 +82,7 @@ model Workspace {
   categories  Category[]
   receipts    Receipt[]
   auditLogs   AuditLog[]
+  recurringExpenses RecurringExpense[]
 
   @@index([ownerId])
 }
@@ -163,6 +166,7 @@ model Expense {
   vendorConfirmations VendorConfirmation[]
   verificationFlags VerificationFlag[]
   reconciliationMatches ReconciliationMatch[]
+  splits      ExpenseSplit[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -202,11 +206,14 @@ model Category {
   id          String   @id @default(cuid())
   workspaceId String
   name        String
+  // Spending policy: claims above this need extra scrutiny (Phase 10)
+  policyLimitPaise Int?
   createdAt   DateTime @default(now())
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   expenses  Expense[]
   budgets   Budget[]
+  recurringExpenses RecurringExpense[]
 
   @@unique([workspaceId, name])
   @@index([workspaceId])
@@ -705,4 +712,63 @@ model ReconciliationMatch {
   matchedBy       User            @relation("ReconciliationMatcher", fields: [matchedById], references: [id])
 
   @@index([workspaceId])
+}
+
+
+// Phase 10: real-world features -------------------------------------------
+
+enum SplitStatus {
+  OPEN
+  SETTLED
+}
+
+// "Who owes whom" for a shared expense (team lunch, cab, event costs).
+// Splits are shares of the approved amount (or claimed until approved);
+// they never change approval or reimbursement — a separate concept.
+model ExpenseSplit {
+  id          String      @id @default(cuid())
+  workspaceId String
+  expenseId   String
+  userId      String // member who owes this share
+  sharePaise  Int
+  status      SplitStatus @default(OPEN)
+  settledAt   DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  user    User    @relation("SplitMember", fields: [userId], references: [id])
+
+  @@unique([expenseId, userId])
+  @@index([workspaceId, userId, status])
+}
+
+enum RecurringFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+// Rent, subscriptions, internet bills — created automatically as normal
+// pending expenses on schedule, so approvals still apply.
+model RecurringExpense {
+  id            String             @id @default(cuid())
+  workspaceId   String
+  createdById   String
+  merchant      String?
+  description   String
+  categoryId    String?
+  amountPaise   Int
+  frequency     RecurringFrequency @default(MONTHLY)
+  nextRunOn     DateTime
+  active        Boolean            @default(true)
+  lastRunAt     DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy User      @relation("RecurringCreator", fields: [createdById], references: [id])
+  category  Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, active, nextRunOn])
 }

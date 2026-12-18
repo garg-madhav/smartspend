@@ -9,6 +9,9 @@ import { ApprovalForm, CommentForm, PaymentForm } from "@/components/expense-act
 import { GenerateReimbursementsButton } from "@/components/finance-forms";
 import { VerificationActions } from "@/components/verification-actions";
 import { db } from "@/lib/db";
+import { listSplits } from "@/server/phase10";
+import { SettleButton, SplitForm } from "@/components/phase10-forms";
+import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
 
@@ -29,6 +32,7 @@ export default async function ExpenseDetailPage({
     throw error;
   }
   const { member, expense } = detail;
+  const splits = await listSplits(session.user.id, workspaceId, expenseId);
   const members = await db.workspaceMember.findMany({
     where: { workspaceId },
     include: { user: { select: { name: true, email: true } } },
@@ -203,6 +207,35 @@ export default async function ExpenseDetailPage({
           </ul>
         </section>
       )}
+
+      <section className="mt-8 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+        <h2 className="font-semibold">Split this expense</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Shared cost? Split the {expense.approvedAmountPaise != null ? "approved" : "claimed"} amount
+          equally — who owes whom, separate from approval and reimbursement.
+        </p>
+        {splits.length > 0 && (
+          <ul className="mt-4 space-y-2">
+            {splits.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/80 p-3 shadow-sm">
+                <span className="font-medium">{s.user.name ?? s.user.email}</span>
+                <span className="flex items-center gap-2">
+                  <StatusBadge status={s.status} />
+                  <span className="font-semibold">{formatINR(s.sharePaise)}</span>
+                  {s.status === "OPEN" && <SettleButton workspaceId={workspaceId} splitId={s.id} />}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4">
+          <SplitForm
+            workspaceId={workspaceId}
+            expenseId={expenseId}
+            members={members.map((m) => ({ userId: m.userId, name: m.user.name ?? m.user.email }))}
+          />
+        </div>
+      </section>
 
       <section className="mt-8">
         <h2 className="font-semibold">Comments</h2>

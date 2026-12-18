@@ -10,6 +10,7 @@ import {
   PiggyBank,
   ReceiptIndianRupee,
   Scale,
+  Users,
   Wallet,
 } from "lucide-react";
 
@@ -20,6 +21,7 @@ const NAV = [
   { label: "Accounts & ledger", path: "/accounts", icon: Scale, color: "text-violet-400" },
   { label: "Budgets", path: "/budgets", icon: PiggyBank, color: "text-rose-400" },
   { label: "Bank reconciliation", path: "/bank", icon: Landmark, color: "text-cyan-400" },
+  { label: "Splits & recurring", path: "/splits", icon: Users, color: "text-violet-400" },
   { label: "Reports", path: "/reports", icon: BarChart3, color: "text-fuchsia-400" },
 ];
 
