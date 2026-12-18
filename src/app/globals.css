@@ -14,3 +14,18 @@ body {
 }
 
 ::selection { background: #a7f3d0; }
+
+/* --- Mobile-first polish --- */
+html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+button, a, input, select, textarea { touch-action: manipulation; }
+@media (max-width: 640px) {
+  body { background:
+    radial-gradient(30rem 18rem at 120% -5%, rgba(16,185,129,.22), transparent 60%),
+    radial-gradient(26rem 16rem at -20% 10%, rgba(217,70,239,.16), transparent 60%),
+    radial-gradient(24rem 16rem at 50% 110%, rgba(56,189,248,.18), transparent 60%),
+    #f6f8fb; }
+  /* 16px inputs stop iOS auto-zoom */
+  input, select, textarea { font-size: 16px !important; }
+  /* comfortable touch targets */
+  button { min-height: 44px; }
+}

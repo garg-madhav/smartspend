@@ -93,13 +93,13 @@ export default async function WorkspacePage({
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 p-6 text-white shadow-lg shadow-emerald-600/20 sm:p-8">
+    <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
+      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-500 via-teal-600 to-indigo-600 p-6 text-white shadow-xl shadow-teal-600/30 sm:p-8">
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-amber-300/20 blur-2xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">
+          <p className="text-xs font-semibold uppercase tracking-widest text-emerald-100/90">Workspace</p><h1 className="mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">
             {membership.workspace.name}
           </h1>
           <p className="mt-1 text-emerald-50">
@@ -109,7 +109,7 @@ export default async function WorkspacePage({
         </div>
         <Link
           href={`/dashboard/${workspaceId}/expenses/new`}
-          className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50"
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-4 py-3.5 font-bold text-emerald-700 shadow-lg transition active:scale-[0.98] hover:bg-emerald-50 sm:w-auto sm:py-2.5"
         >
           <Plus className="h-4 w-4" /> New expense
         </Link>
@@ -123,12 +123,12 @@ export default async function WorkspacePage({
             <Link
               key={stat.label}
               href={stat.href}
-              className={`rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${stat.card}`}
+              className={`rounded-3xl border p-4 shadow-md shadow-slate-200/60 transition active:scale-[0.98] hover:-translate-y-0.5 hover:shadow-lg sm:p-5 ${stat.card}`}
             >
               <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
                 <Icon className="h-5 w-5" />
               </span>
-              <p className="mt-3 text-2xl font-bold">{stat.value}</p>
+              <p className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">{stat.value}</p>
               <p className="text-sm text-slate-500">{stat.label}</p>
             </Link>
           );

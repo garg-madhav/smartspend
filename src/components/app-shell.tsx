@@ -44,7 +44,7 @@ export function AppShell({
   return (
     <div className="min-h-screen lg:flex">
       <aside className="border-b border-slate-200 bg-gradient-to-b from-slate-950 via-emerald-950 to-slate-950 text-slate-100 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0">
-        <div className="flex items-center gap-3 px-5 py-5">
+        <div className="flex items-center gap-3 bg-gradient-to-r from-emerald-600/25 via-teal-500/15 to-fuchsia-500/20 px-5 py-4 lg:bg-none lg:py-5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 font-bold text-white shadow-lg shadow-emerald-500/30">
             ₹
           </span>
@@ -84,15 +84,17 @@ export function AppShell({
           <p className="mt-2 truncate text-sm font-medium">{userName}</p>
         </div>
       </aside>
-      <div className="min-w-0 flex-1 pb-20 sm:pb-0">{children}</div>
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex justify-around border-t border-white/10 bg-slate-950/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur sm:hidden">
+      <div className="min-w-0 flex-1 pb-28 sm:pb-0">{children}</div>
+      <Link href={`${base}/expenses/new`} aria-label="New expense"
+        className="fixed bottom-24 right-4 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 via-teal-500 to-sky-600 text-3xl font-light text-white shadow-xl shadow-emerald-600/40 active:scale-95 sm:hidden">+</Link>
+      <nav className="fixed inset-x-3 bottom-3 z-40 flex justify-around rounded-3xl border border-white/10 bg-slate-950/95 px-1 py-1 shadow-2xl shadow-slate-950/40 backdrop-blur sm:hidden">
         {NAV.slice(0, 5).map((item) => {
           const href = base + item.path;
           const active = item.path === "" ? pathname === base : pathname.startsWith(href);
           const Icon = item.icon;
           return (
             <Link key={item.label} href={href}
-              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-2 text-[10px] font-medium ${active ? "text-emerald-300" : "text-slate-400"}`}>
+              className={`flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 py-2 text-[10px] font-semibold transition active:scale-95 ${active ? "bg-gradient-to-b from-emerald-500/30 to-sky-500/20 text-emerald-200" : "text-slate-400"}`}>
               <Icon className={`h-5 w-5 ${active ? item.color : ""}`} />
               {item.label.split(" ")[0]}
             </Link>

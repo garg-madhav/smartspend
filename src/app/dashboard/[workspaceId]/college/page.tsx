@@ -28,7 +28,7 @@ export default async function CollegePage({
   const { dues, summary } = duesData;
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
         <GraduationCap className="h-8 w-8 text-rose-500" /> College club
       </h1>

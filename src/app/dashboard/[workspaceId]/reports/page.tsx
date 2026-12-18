@@ -28,7 +28,7 @@ export default async function ReportsPage({
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <Link href={`/dashboard/${workspaceId}`} className="text-sm text-emerald-700">
         ← Workspace
       </Link>

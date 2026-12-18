@@ -58,7 +58,7 @@ export default async function BudgetsPage({
   ];
 
   return (
-    <main className="mx-auto max-w-5xl px-6 py-10">
+    <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold tracking-tight">Budgets</h1>
       <p className="mt-1 text-slate-600">
         Spent counts approved amounts (not claims) inside the budget period.
