@@ -37,9 +37,9 @@ export default async function DashboardPage() {
           <Link
             key={m.id}
             href={`/dashboard/${m.workspaceId}`}
-            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow"
+            className="flex items-center justify-between rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
           >
-            <span><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 font-bold text-emerald-800">{m.workspace.name[0]}</span><span className="mt-3 block font-semibold">{m.workspace.name}</span></span>
+            <span><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-sky-500 font-bold text-white shadow-md shadow-emerald-500/25">{m.workspace.name[0]}</span><span className="mt-3 block font-semibold">{m.workspace.name}</span></span>
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
               {m.role.replaceAll("_", " ")}
             </span>

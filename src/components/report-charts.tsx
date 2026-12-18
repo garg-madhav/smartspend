@@ -33,19 +33,25 @@ export function ReportCharts({
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-white to-emerald-50/60 p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">Approved spend — last 6 months (₹)</h2>
         <ResponsiveContainer width="100%" height={260}>
           <BarChart data={monthlyData}>
+            <defs>
+              <linearGradient id="spendGradient" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#34d399" />
+                <stop offset="100%" stopColor="#0284c7" />
+              </linearGradient>
+            </defs>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis dataKey="month" />
             <YAxis />
             <Tooltip formatter={(value: number) => [`₹${value.toLocaleString("en-IN")}`, "Approved"]} />
-            <Bar dataKey="Approved" fill="#059669" radius={[6, 6, 0, 0]} />
+            <Bar dataKey="Approved" fill="url(#spendGradient)" radius={[6, 6, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </section>
-      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50/60 p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">Approved spend by category (₹)</h2>
         {categoryData.length === 0 ? (
           <p className="text-sm text-slate-500">No approved expenses yet.</p>

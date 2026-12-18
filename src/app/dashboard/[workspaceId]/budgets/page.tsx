@@ -124,10 +124,10 @@ export default async function BudgetsPage({
                   <div
                     className={
                       b.level === "OVER"
-                        ? "h-full rounded-full bg-red-500"
+                        ? "h-full rounded-full bg-gradient-to-r from-rose-400 to-red-500"
                         : b.level === "WARNING"
-                          ? "h-full rounded-full bg-amber-500"
-                          : "h-full rounded-full bg-emerald-500"
+                          ? "h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500"
+                          : "h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500"
                     }
                     style={{ width: `${Math.min(100, b.percentUsed)}%` }}
                   />

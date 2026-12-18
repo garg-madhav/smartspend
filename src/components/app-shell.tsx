@@ -14,13 +14,13 @@ import {
 } from "lucide-react";
 
 const NAV = [
-  { label: "Overview", path: "", icon: LayoutDashboard },
-  { label: "Expenses", path: "/expenses", icon: ReceiptIndianRupee },
-  { label: "Finance", path: "/finance", icon: Wallet },
-  { label: "Accounts & ledger", path: "/accounts", icon: Scale },
-  { label: "Budgets", path: "/budgets", icon: PiggyBank },
-  { label: "Bank reconciliation", path: "/bank", icon: Landmark },
-  { label: "Reports", path: "/reports", icon: BarChart3 },
+  { label: "Overview", path: "", icon: LayoutDashboard, color: "text-emerald-400" },
+  { label: "Expenses", path: "/expenses", icon: ReceiptIndianRupee, color: "text-sky-400" },
+  { label: "Finance", path: "/finance", icon: Wallet, color: "text-amber-400" },
+  { label: "Accounts & ledger", path: "/accounts", icon: Scale, color: "text-violet-400" },
+  { label: "Budgets", path: "/budgets", icon: PiggyBank, color: "text-rose-400" },
+  { label: "Bank reconciliation", path: "/bank", icon: Landmark, color: "text-cyan-400" },
+  { label: "Reports", path: "/reports", icon: BarChart3, color: "text-fuchsia-400" },
 ];
 
 export function AppShell({
@@ -67,7 +67,7 @@ export function AppShell({
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className={`h-4 w-4 ${item.color}`} />
                 {item.label}
               </Link>
             );

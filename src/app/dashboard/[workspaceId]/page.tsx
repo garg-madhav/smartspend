@@ -67,28 +67,28 @@ export default async function WorkspacePage({
       value: String(t.pendingCount),
       icon: Clock,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-gradient-to-br from-amber-400 to-orange-500 text-white",
+      tone: "bg-gradient-to-br from-amber-400 to-orange-500 text-white", card: "border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50",
     },
     {
       label: "Approved spend",
       value: formatINR(t.approvedPaise),
       icon: Wallet,
       href: `/dashboard/${workspaceId}/reports`,
-      tone: "bg-gradient-to-br from-emerald-400 to-teal-600 text-white",
+      tone: "bg-gradient-to-br from-emerald-400 to-teal-600 text-white", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50",
     },
     {
       label: "Reimbursements due",
       value: formatINR(t.reimbursementOutstandingPaise),
       icon: HandCoins,
       href: `/dashboard/${workspaceId}/finance`,
-      tone: "bg-gradient-to-br from-sky-400 to-indigo-500 text-white",
+      tone: "bg-gradient-to-br from-sky-400 to-indigo-500 text-white", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50",
     },
     {
       label: "Verification flags",
       value: String(t.openFlags),
       icon: ShieldAlert,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-gradient-to-br from-rose-400 to-red-500 text-white",
+      tone: "bg-gradient-to-br from-rose-400 to-red-500 text-white", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-red-50",
     },
   ];
 
@@ -123,7 +123,7 @@ export default async function WorkspacePage({
             <Link
               key={stat.label}
               href={stat.href}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow"
+              className={`rounded-2xl border p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${stat.card}`}
             >
               <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
                 <Icon className="h-5 w-5" />

@@ -6,7 +6,7 @@ import { HttpError } from "@/server/workspaces";
 import { listExpenses } from "@/server/expenses";
 import { OfflineQueue } from "@/components/offline-queue";
 import { StatusBadge } from "@/components/status-badge";
-import { CategoryIcon } from "@/components/category-chip";
+import { CategoryIcon, categoryColor } from "@/components/category-chip";
 
 export const dynamic = "force-dynamic";
 
@@ -45,7 +45,8 @@ export default async function ExpensesPage({
           <p className="rounded-xl bg-white p-4 text-slate-600">No expenses yet.</p>
         )}
         {expenses.map((e) => (
-          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow">
+          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-slate-200 border-l-4 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              style={{ borderLeftColor: categoryColor(e.category?.name) }}>
             <div className="flex items-center gap-3">
               <CategoryIcon category={e.category?.name} />
               <span className="min-w-0 flex-1 truncate font-medium">{e.merchant ?? e.description}</span>
