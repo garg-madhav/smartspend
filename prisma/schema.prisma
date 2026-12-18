@@ -54,6 +54,8 @@ model User {
   settlementsCreated CashAdvanceSettlement[] @relation("SettlementCreator")
   settlementsConfirmed CashAdvanceSettlement[] @relation("SettlementConfirmer")
   journalEntries   JournalEntry[] @relation("JournalCreator")
+  witnessRequests  ExpenseWitness[] @relation("ExpenseWitnessUser")
+  vendorConfirmations VendorConfirmation[] @relation("VendorConfirmationCreator")
   auditLogs      AuditLog[]
 }
 
@@ -114,6 +116,9 @@ model WorkspaceSettings {
   // Cash policy examples (Phase 7): require evidence above a threshold.
   cashEvidenceThresholdPaise Int @default(50000)
   requireWitnessForCash      Boolean @default(false)
+  randomCheckPercent         Int     @default(10)
+  fareBasePaise              Int     @default(3000)
+  farePerKmPaise             Int     @default(1500)
 
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
 }
@@ -127,6 +132,11 @@ model Expense {
   merchant      String?
   description   String
   categoryId    String?
+  // Journey details for travel/cash verification (Phase 7)
+  journeyFrom   String?
+  journeyTo     String?
+  distanceMeters Int?
+  estimatedFarePaise Int?
   expenseDate   DateTime
   currency      String        @default("INR")
   claimedAmountPaise  Int
@@ -145,6 +155,9 @@ model Expense {
   allocations PaymentAllocation[]
   reimbursements Reimbursement[]
   advanceSettlements CashAdvanceSettlement[]
+  witnesses   ExpenseWitness[]
+  vendorConfirmations VendorConfirmation[]
+  verificationFlags VerificationFlag[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -288,6 +301,9 @@ model Payment {
   allocations PaymentAllocation[]
   reimbursements Reimbursement[]
   advanceSettlements CashAdvanceSettlement[]
+  witnesses   ExpenseWitness[]
+  vendorConfirmations VendorConfirmation[]
+  verificationFlags VerificationFlag[]
 
   @@index([workspaceId, paidAt])
 }
@@ -503,4 +519,91 @@ model JournalLine {
 
   @@index([workspaceId, ledgerAccountId])
   @@index([journalEntryId])
+}
+
+enum WitnessStatus {
+  PENDING
+  CONFIRMED
+  DECLINED
+}
+
+// A teammate who can confirm the expense/journey happened.
+model ExpenseWitness {
+  id          String        @id @default(cuid())
+  workspaceId String
+  expenseId   String
+  witnessUserId String
+  status      WitnessStatus @default(PENDING)
+  note        String?
+  respondedAt DateTime?
+  createdAt   DateTime      @default(now())
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  witness User    @relation("ExpenseWitnessUser", fields: [witnessUserId], references: [id])
+
+  @@unique([expenseId, witnessUserId])
+  @@index([workspaceId, witnessUserId, status])
+}
+
+enum VendorConfirmationStatus {
+  PENDING
+  CONFIRMED
+  EXPIRED
+}
+
+// Driver/vendor confirms the amount THEY received, via a one-time link/QR.
+// Only the token hash is stored. This is evidence, not proof — a vendor can
+// still collude — but it raises the cost of inflating a cash claim.
+model VendorConfirmation {
+  id                   String                   @id @default(cuid())
+  workspaceId          String
+  expenseId            String
+  tokenHash            String                   @unique
+  claimedAmountPaise   Int
+  confirmedAmountPaise Int?
+  vendorName           String?
+  status               VendorConfirmationStatus @default(PENDING)
+  expiresAt            DateTime
+  confirmedAt          DateTime?
+  createdById          String
+  createdAt            DateTime                 @default(now())
+
+  expense   Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  createdBy User    @relation("VendorConfirmationCreator", fields: [createdById], references: [id])
+
+  @@index([workspaceId, expenseId])
+}
+
+enum VerificationFlagType {
+  OVER_FARE_ESTIMATE
+  NO_EVIDENCE
+  MISSING_JOURNEY
+  ROUND_AMOUNT_PATTERN
+  FREQUENT_CASH_CLAIMS
+  POSSIBLE_DUPLICATE
+  RANDOM_CHECK
+  VENDOR_AMOUNT_MISMATCH
+}
+
+enum VerificationFlagStatus {
+  OPEN
+  REVIEWED
+  DISMISSED
+}
+
+// Signals for approvers to look closer. A flag is NOT an accusation.
+model VerificationFlag {
+  id          String                 @id @default(cuid())
+  workspaceId String
+  expenseId   String
+  type        VerificationFlagType
+  severity    Int                    @default(1) // 1 low, 2 medium, 3 high
+  details     Json?
+  status      VerificationFlagStatus @default(OPEN)
+  createdAt   DateTime               @default(now())
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@unique([expenseId, type])
+  @@index([workspaceId, status])
 }

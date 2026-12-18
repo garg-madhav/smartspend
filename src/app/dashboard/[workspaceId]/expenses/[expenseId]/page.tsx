@@ -7,6 +7,8 @@ import { HttpError } from "@/server/workspaces";
 import { getExpenseDetail } from "@/server/approvals";
 import { ApprovalForm, CommentForm, PaymentForm } from "@/components/expense-actions";
 import { GenerateReimbursementsButton } from "@/components/finance-forms";
+import { VerificationActions } from "@/components/verification-actions";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -27,6 +29,10 @@ export default async function ExpenseDetailPage({
     throw error;
   }
   const { member, expense } = detail;
+  const members = await db.workspaceMember.findMany({
+    where: { workspaceId },
+    include: { user: { select: { name: true, email: true } } },
+  });
 
   const allocatedPaise = expense.allocations.reduce((s, a) => s + a.amountPaise, 0);
   const submitterPaidPaise = personallyPaidPaise(
@@ -123,6 +129,63 @@ export default async function ExpenseDetailPage({
             <PaymentForm workspaceId={workspaceId} expenseId={expenseId} />
           </div>
         )}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="font-semibold">Cash verification</h2>
+        {(expense.journeyFrom || expense.journeyTo) && (
+          <p className="mt-1 text-sm text-slate-600">
+            Journey: {expense.journeyFrom} → {expense.journeyTo}
+            {expense.distanceMeters && ` · ${(expense.distanceMeters / 1000).toFixed(1)} km`}
+            {expense.estimatedFarePaise != null &&
+              ` · estimated fare ${formatINR(expense.estimatedFarePaise)}`}
+          </p>
+        )}
+        {expense.verificationFlags.length > 0 ? (
+          <ul className="mt-3 space-y-1 text-sm">
+            {expense.verificationFlags.map((f) => (
+              <li key={f.id} className="rounded-lg bg-amber-50 px-3 py-2">
+                ⚠️ {f.type.replaceAll("_", " ")} (severity {f.severity}) — review, not an
+                accusation
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-slate-500">No verification flags. Run checks after recording a cash payment.</p>
+        )}
+        {expense.witnesses.length > 0 && (
+          <ul className="mt-3 space-y-1 text-sm text-slate-700">
+            {expense.witnesses.map((w) => (
+              <li key={w.id}>
+                Witness {w.witness.name ?? w.witness.email}: {w.status}
+              </li>
+            ))}
+          </ul>
+        )}
+        {expense.vendorConfirmations.length > 0 && (
+          <ul className="mt-2 space-y-1 text-sm text-slate-700">
+            {expense.vendorConfirmations.map((v) => (
+              <li key={v.id}>
+                Vendor confirmation: {v.status}
+                {v.confirmedAmountPaise != null &&
+                  ` · received ${formatINR(v.confirmedAmountPaise)}`}
+                {v.vendorName && ` · ${v.vendorName}`}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="mt-4">
+          <VerificationActions
+            workspaceId={workspaceId}
+            expenseId={expenseId}
+            members={members
+              .filter((m) => m.userId !== expense.submittedById)
+              .map((m) => ({ userId: m.userId, label: m.user.name ?? m.user.email }))}
+            isWitness={expense.witnesses.some(
+              (w) => w.witnessUserId === session.user.id && w.status === "PENDING",
+            )}
+          />
+        </div>
       </section>
 
       {expense.approvalHistory.length > 0 && (

@@ -12,6 +12,9 @@ export type QueuedExpense = {
     claimedAmountPaise: number;
     expenseDate: string;
     receiptIds: string[];
+    journeyFrom?: string;
+    journeyTo?: string;
+    distanceMeters?: number;
   };
   receiptFileName?: string;
   receiptMimeType?: string;

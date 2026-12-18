@@ -24,6 +24,11 @@ export async function getExpenseDetail(userId: string, workspaceId: string, expe
         include: { author: { select: { name: true, email: true } } },
         orderBy: { createdAt: "asc" },
       },
+      verificationFlags: { orderBy: { severity: "desc" } },
+      witnesses: {
+        include: { witness: { select: { id: true, name: true, email: true } } },
+      },
+      vendorConfirmations: { orderBy: { createdAt: "desc" } },
       allocations: {
         include: {
           payment: {

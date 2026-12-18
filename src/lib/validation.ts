@@ -19,6 +19,9 @@ export const createExpenseSchema = z.object({
   // Client-generated UUID: makes offline sync + retries idempotent.
   clientId: z.string().uuid(),
   receiptIds: z.array(z.string().cuid()).max(10).default([]),
+  journeyFrom: z.string().trim().max(120).optional(),
+  journeyTo: z.string().trim().max(120).optional(),
+  distanceMeters: z.number().int().positive().max(2_000_000).optional(),
 });
 
 export const presignReceiptSchema = z.object({
@@ -110,6 +113,20 @@ export const accountTransactionSchema = z.object({
   amountPaise: z.number().int().positive(),
   description: z.string().trim().min(3).max(300),
   toAccountId: z.string().cuid().optional(), // for TRANSFER
+});
+
+export const witnessRequestSchema = z.object({
+  witnessUserId: z.string().cuid(),
+});
+
+export const witnessResponseSchema = z.object({
+  confirm: z.boolean(),
+  note: z.string().trim().max(500).optional(),
+});
+
+export const vendorConfirmSchema = z.object({
+  vendorName: z.string().trim().min(1).max(120),
+  confirmedAmountPaise: z.number().int().min(0),
 });
 
 export const updateMemberRoleSchema = z.object({

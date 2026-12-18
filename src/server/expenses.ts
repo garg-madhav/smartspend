@@ -4,6 +4,7 @@ import type { CreateExpenseInput } from "@/lib/validation";
 import { HttpError, requireWorkspaceMember } from "./workspaces";
 import { signedDownloadUrl, signedUploadUrl } from "./storage";
 import { extractReceipt } from "./extract-receipt";
+import { estimateFarePaise } from "@/lib/verification";
 
 export const DEFAULT_CATEGORIES = [
   "Travel",
@@ -117,6 +118,9 @@ export async function createExpense(userId: string, input: CreateExpenseInput) {
     if (!category) throw new HttpError(400, "Category does not belong to this workspace");
   }
 
+  const settings = await db.workspaceSettings.findUnique({
+    where: { workspaceId: input.workspaceId },
+  });
   return db.$transaction(async (tx) => {
     const expense = await tx.expense.create({
       data: {
@@ -129,6 +133,16 @@ export async function createExpense(userId: string, input: CreateExpenseInput) {
         expenseDate: input.expenseDate,
         currency: input.currency,
         claimedAmountPaise: input.claimedAmountPaise,
+        journeyFrom: input.journeyFrom,
+        journeyTo: input.journeyTo,
+        distanceMeters: input.distanceMeters,
+        estimatedFarePaise: input.distanceMeters
+          ? estimateFarePaise({
+              distanceMeters: input.distanceMeters,
+              basePaise: settings?.fareBasePaise ?? 3000,
+              perKmPaise: settings?.farePerKmPaise ?? 1500,
+            })
+          : undefined,
       },
     });
 

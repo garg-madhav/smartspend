@@ -24,6 +24,9 @@ export function ExpenseForm({
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [categoryId, setCategoryId] = useState("");
+  const [journeyFrom, setJourneyFrom] = useState("");
+  const [journeyTo, setJourneyTo] = useState("");
+  const [distanceKm, setDistanceKm] = useState("");
   const [receiptIds, setReceiptIds] = useState<string[]>([]);
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -106,6 +109,9 @@ export function ExpenseForm({
           claimedAmountPaise,
           expenseDate: date,
           receiptIds,
+          journeyFrom: journeyFrom || undefined,
+          journeyTo: journeyTo || undefined,
+          distanceMeters: distanceKm ? Math.round(Number(distanceKm) * 1000) : undefined,
         },
         receiptBlob: receiptIds.length === 0 ? receiptFile ?? undefined : undefined,
         receiptFileName: receiptFile?.name,
@@ -128,6 +134,9 @@ export function ExpenseForm({
         categoryId: categoryId || undefined,
         claimedAmountPaise,
         expenseDate: date,
+        journeyFrom: journeyFrom || undefined,
+        journeyTo: journeyTo || undefined,
+        distanceMeters: distanceKm ? Math.round(Number(distanceKm) * 1000) : undefined,
         clientId,
         receiptIds,
       }),
@@ -180,6 +189,20 @@ export function ExpenseForm({
               </option>
             ))}
           </select>
+        </label>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="block text-sm">
+          Journey from (travel)
+          <input className={field} value={journeyFrom} onChange={(e) => setJourneyFrom(e.target.value)} placeholder="College gate" />
+        </label>
+        <label className="block text-sm">
+          Journey to
+          <input className={field} value={journeyTo} onChange={(e) => setJourneyTo(e.target.value)} placeholder="Vendor office" />
+        </label>
+        <label className="block text-sm">
+          Distance (km)
+          <input className={field} value={distanceKm} onChange={(e) => setDistanceKm(e.target.value)} inputMode="decimal" placeholder="8" />
         </label>
       </div>
       <label className="block text-sm">

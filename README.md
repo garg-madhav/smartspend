@@ -22,7 +22,7 @@ ledger, reports).
 | Reimbursements (partial payments), cash advances & settlement | ✅ Implemented (see docs/phase-4.md) |
 | Financial accounts, double-entry ledger, trial balance | ✅ Implemented (see docs/phase-5.md) |
 | Offline-first submission (IndexedDB outbox, idempotent sync) | ✅ Implemented (see docs/phase-6.md) |
-| Cash verification / fraud detection | 📋 Planned (Phase 7) |
+| Cash verification: journey/fare estimate, vendor & witness confirmation, flags | ✅ Implemented (see docs/phase-7.md) |
 | Budgets, bank import, reconciliation | 📋 Planned (Phase 8) |
 | Reports, dashboards, deployment hardening | 📋 Planned (Phase 9) |
 
