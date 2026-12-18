@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-white/15 bg-black/40 px-3 text-slate-100 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wide text-slate-500";
+  "block text-xs font-semibold uppercase tracking-wide text-slate-400";
 
 function Labelled({
   label,
@@ -170,7 +170,7 @@ export function ReverseEntryButton({
   return (
     <span>
       <button
-        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium transition hover:border-red-300 hover:text-red-700"
+        className="rounded-lg border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-medium transition hover:border-red-300 hover:text-red-700"
         onClick={async () => {
           setError(null);
           try {

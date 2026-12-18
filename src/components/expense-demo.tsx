@@ -25,12 +25,12 @@ export function ExpenseDemo() {
   }, [claimed, approved, reimbursed]);
 
   const field =
-    "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+    "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
       <h3 className="font-semibold">Try it: claimed vs approved vs reimbursed</h3>
-      <p className="mt-1 text-sm text-slate-600">
+      <p className="mt-1 text-sm text-slate-300">
         A member claims ₹200 for an auto ride. The approver accepts ₹150.
         Approval is not payment — reimbursement is calculated from the approved amount.
       </p>
@@ -48,7 +48,7 @@ export function ExpenseDemo() {
           <input className={field} value={reimbursed} onChange={(e) => setReimbursed(e.target.value)} inputMode="decimal" />
         </label>
       </div>
-      <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm">
+      <p className="mt-4 rounded-lg bg-emerald-500/15 px-4 py-3 text-sm">
         Still owed to the member:{" "}
         <strong>{due === null ? "Enter valid amounts" : formatINR(due)}</strong>
       </p>

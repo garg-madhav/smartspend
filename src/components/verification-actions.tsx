@@ -42,7 +42,7 @@ export function VerificationActions({
 
   const base = `/api/workspaces/${workspaceId}/expenses/${expenseId}`;
   const field =
-    "rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+    "rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
   return (
     <div className="space-y-3">
@@ -54,7 +54,7 @@ export function VerificationActions({
           Run verification checks
         </button>
         <button
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-lg border border-white/15 px-3 py-2 text-sm"
           onClick={() =>
             run(async () => {
               const data = await postJson(`${base}/vendor-confirmation`, {});
@@ -66,7 +66,7 @@ export function VerificationActions({
         </button>
       </div>
       {verifyPath && (
-        <p className="break-all rounded-lg bg-emerald-50 px-3 py-2 text-sm">
+        <p className="break-all rounded-lg bg-emerald-500/15 px-3 py-2 text-sm">
           Show this link/QR to the driver or vendor (valid 48 hours):{" "}
           <strong>{verifyPath}</strong>
         </p>
@@ -78,7 +78,7 @@ export function VerificationActions({
           ))}
         </select>
         <button
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-lg border border-white/15 px-3 py-2 text-sm"
           onClick={() => run(async () => { await postJson(`${base}/witness`, { witnessUserId }); })}
         >
           Request witness

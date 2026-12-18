@@ -4,7 +4,7 @@ import { useState } from "react";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
 export function VendorVerifyForm({ token }: { token: string }) {
   const [vendorName, setVendorName] = useState("");
@@ -14,7 +14,7 @@ export function VendorVerifyForm({ token }: { token: string }) {
 
   if (done) {
     return (
-      <p className="rounded-lg bg-emerald-50 px-4 py-3">
+      <p className="rounded-lg bg-emerald-500/15 px-4 py-3">
         Thank you — your confirmation has been recorded.
       </p>
     );

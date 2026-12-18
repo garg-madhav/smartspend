@@ -42,17 +42,17 @@ export default async function ExpensesPage({
       <OfflineQueue workspaceId={workspaceId} />
       <div className="mt-6 space-y-3">
         {expenses.length === 0 && (
-          <p className="rounded-xl bg-white p-4 text-slate-600">No expenses yet.</p>
+          <p className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10 text-slate-300">No expenses yet.</p>
         )}
         {expenses.map((e) => (
-          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-slate-200 border-l-4 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-white/10 border-l-4 bg-white/90 p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               style={{ borderLeftColor: categoryColor(e.category?.name) }}>
             <div className="flex items-center gap-3">
               <CategoryIcon category={e.category?.name} />
               <span className="min-w-0 flex-1 truncate font-medium">{e.merchant ?? e.description}</span>
               <span className="font-semibold">{formatINR(e.claimedAmountPaise)}</span>
             </div>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-slate-300">
               {e.description} · {e.category?.name ?? "Uncategorised"} ·{" "}
               {new Date(e.expenseDate).toLocaleDateString("en-IN")} · by{" "}
               {e.submittedBy.name ?? e.submittedBy.email}
@@ -61,7 +61,7 @@ export default async function ExpensesPage({
             <span className="mt-2 flex items-center gap-2">
               <StatusBadge status={e.status} />
               {e.approvedAmountPaise != null && (
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-400">
                   approved {formatINR(e.approvedAmountPaise)}
                 </span>
               )}

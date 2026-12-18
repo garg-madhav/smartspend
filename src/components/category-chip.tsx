@@ -15,7 +15,7 @@ const CATEGORIES: Record<string, { icon: typeof Car; classes: string }> = {
   Software: { icon: Code2, classes: "bg-indigo-100 text-indigo-700" },
   Venue: { icon: MapPin, classes: "bg-rose-100 text-rose-700" },
   Printing: { icon: Printer, classes: "bg-amber-100 text-amber-700" },
-  Other: { icon: Shapes, classes: "bg-slate-100 text-slate-600" },
+  Other: { icon: Shapes, classes: "bg-white/[0.08] text-slate-300" },
 };
 
 export function CategoryIcon({ category }: { category?: string | null }) {

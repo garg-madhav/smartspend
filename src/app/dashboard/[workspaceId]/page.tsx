@@ -15,6 +15,7 @@ import { can } from "@/lib/permissions";
 import { HttpError, requireWorkspaceMember } from "@/server/workspaces";
 import { getWorkspaceReport } from "@/server/reports";
 import { InviteMemberForm } from "@/components/workspace-forms";
+import { heroArt } from "@/lib/artwork";
 import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
@@ -67,34 +68,35 @@ export default async function WorkspacePage({
       value: String(t.pendingCount),
       icon: Clock,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-gradient-to-br from-amber-400 to-orange-500 text-white", card: "border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50",
+      tone: "bg-gradient-to-br from-amber-400 to-orange-500 text-white", card: "border-amber-400/30 bg-gradient-to-br from-amber-500/20 to-orange-500/10",
     },
     {
       label: "Approved spend",
       value: formatINR(t.approvedPaise),
       icon: Wallet,
       href: `/dashboard/${workspaceId}/reports`,
-      tone: "bg-gradient-to-br from-emerald-400 to-teal-600 text-white", card: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50",
+      tone: "bg-gradient-to-br from-emerald-400 to-teal-600 text-white", card: "border-emerald-400/30 bg-gradient-to-br from-emerald-500/20 to-teal-500/10",
     },
     {
       label: "Reimbursements due",
       value: formatINR(t.reimbursementOutstandingPaise),
       icon: HandCoins,
       href: `/dashboard/${workspaceId}/finance`,
-      tone: "bg-gradient-to-br from-sky-400 to-indigo-500 text-white", card: "border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50",
+      tone: "bg-gradient-to-br from-sky-400 to-indigo-500 text-white", card: "border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-indigo-500/10",
     },
     {
       label: "Verification flags",
       value: String(t.openFlags),
       icon: ShieldAlert,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-gradient-to-br from-rose-400 to-red-500 text-white", card: "border-rose-200 bg-gradient-to-br from-rose-50 to-red-50",
+      tone: "bg-gradient-to-br from-rose-400 to-red-500 text-white", card: "border-rose-400/30 bg-gradient-to-br from-rose-500/20 to-red-500/10",
     },
   ];
 
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
-      <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-emerald-500 via-teal-600 to-indigo-600 p-6 text-white shadow-xl shadow-teal-600/30 sm:p-8">
+      <div className="relative overflow-hidden rounded-[2rem] p-6 text-white shadow-2xl shadow-emerald-950/60 ring-1 ring-white/20 sm:p-8"
+        style={{ backgroundImage: `linear-gradient(120deg, rgba(2,44,34,.88), rgba(8,47,73,.72) 55%, rgba(76,29,149,.75)), url(${heroArt})`, backgroundSize: "cover", backgroundPosition: "center" }}>
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
         <div className="absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-amber-300/20 blur-2xl" />
         <div className="relative flex flex-wrap items-start justify-between gap-4">
@@ -129,14 +131,14 @@ export default async function WorkspacePage({
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-3 text-xl font-extrabold tracking-tight sm:text-2xl">{stat.value}</p>
-              <p className="text-sm text-slate-500">{stat.label}</p>
+              <p className="text-sm text-slate-400">{stat.label}</p>
             </Link>
           );
         })}
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-5">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm lg:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="font-semibold">Recent expenses</h2>
             <Link
@@ -147,11 +149,11 @@ export default async function WorkspacePage({
             </Link>
           </div>
           {recent.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
+            <p className="mt-4 text-sm text-slate-400">
               No expenses yet. Submit your first one — it works offline too.
             </p>
           ) : (
-            <ul className="mt-3 divide-y divide-slate-100">
+            <ul className="mt-3 divide-y divide-white/10">
               {recent.map((e) => (
                 <li key={e.id}>
                   <Link
@@ -162,7 +164,7 @@ export default async function WorkspacePage({
                       <span className="block truncate font-medium">
                         {e.merchant ?? e.description}
                       </span>
-                      <span className="block text-sm text-slate-500">
+                      <span className="block text-sm text-slate-400">
                         by {e.submittedBy.name ?? e.submittedBy.email}
                       </span>
                     </span>
@@ -179,7 +181,7 @@ export default async function WorkspacePage({
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm lg:col-span-2">
           <h2 className="font-semibold">Members ({members.length})</h2>
           <ul className="mt-3 space-y-3">
             {members.map((m) => {
@@ -191,11 +193,11 @@ export default async function WorkspacePage({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">{name}</span>
-                    <span className="block truncate text-sm text-slate-500">
+                    <span className="block truncate text-sm text-slate-400">
                       {m.user.email}
                     </span>
                   </span>
-                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium">
+                  <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-xs font-medium">
                     {m.role.replaceAll("_", " ")}
                   </span>
                 </li>

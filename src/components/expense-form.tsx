@@ -9,7 +9,7 @@ import { syncQueuedExpenses } from "@/lib/offline-sync";
 type Category = { id: string; name: string };
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
 export function ExpenseForm({
   workspaceId,
@@ -159,7 +159,7 @@ export function ExpenseForm({
           onChange={(e) => e.target.files?.[0] && uploadReceipt(e.target.files[0])}
         />
       </label>
-      {notice && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm">{notice}</p>}
+      {notice && <p className="rounded-lg bg-emerald-500/15 px-3 py-2 text-sm">{notice}</p>}
       <div className="grid gap-3 sm:grid-cols-2">
         <label className="block text-sm">
           Merchant

@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-white/15 bg-black/40 px-3 text-slate-100 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wide text-slate-500";
+  "block text-xs font-semibold uppercase tracking-wide text-slate-400";
 
 function Labelled({
   label,
@@ -24,7 +24,7 @@ function Labelled({
     <label className={`block space-y-1.5 ${className}`}>
       <span className={labelCls}>{label}</span>
       {children}
-      {hint && <span className="block text-xs normal-case tracking-normal text-slate-500">{hint}</span>}
+      {hint && <span className="block text-xs normal-case tracking-normal text-slate-400">{hint}</span>}
     </label>
   );
 }
@@ -138,7 +138,7 @@ export function BankImportForm({
           hint="Choosing a file imports it straight away. Re-importing the same statement is safe — duplicates are skipped."
         >
           <input
-            className={field + " file:mr-3 file:rounded-md file:border-0 file:bg-emerald-50 file:px-3 file:py-1 file:text-sm file:font-medium file:text-emerald-700"}
+            className={field + " file:mr-3 file:rounded-md file:border-0 file:bg-emerald-500/15 file:px-3 file:py-1 file:text-sm file:font-medium file:text-emerald-700"}
             type="file"
             accept=".csv,text/csv"
             onChange={async (e) => {
@@ -180,11 +180,11 @@ export function BankImportForm({
         >
           Auto-match with ledger
         </button>
-        <p className="text-sm text-slate-500">
+        <p className="text-sm text-slate-400">
           Matches imported rows to ledger entries by amount and date.
         </p>
       </div>
-      {message && <p className="rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{message}</p>}
+      {message && <p className="rounded-lg bg-emerald-500/15 px-3 py-2 text-sm text-emerald-100">{message}</p>}
       {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>}
     </div>
   );
@@ -200,7 +200,7 @@ export function IgnoreBankRow({
   const router = useRouter();
   return (
     <button
-      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition hover:border-slate-300 hover:text-slate-900"
+      className="rounded-lg border border-white/10 bg-white/[0.06] backdrop-blur px-2.5 py-1 text-xs font-medium text-slate-300 transition hover:border-white/15 hover:text-slate-50"
       onClick={async () => {
         await postJson(
           `/api/workspaces/${workspaceId}/bank/transactions/${transactionId}/match`,

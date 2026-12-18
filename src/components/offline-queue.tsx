@@ -44,7 +44,7 @@ export function OfflineQueue({ workspaceId }: { workspaceId: string }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-6 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+    <section className="mt-6 rounded-2xl border border-amber-300 bg-amber-500/15 p-4">
       <div className="flex items-center justify-between">
         <h2 className="font-semibold">
           Saved on this device ({items.length}) — not submitted yet
@@ -59,10 +59,10 @@ export function OfflineQueue({ workspaceId }: { workspaceId: string }) {
       </div>
       <ul className="mt-3 space-y-2 text-sm">
         {items.map((item) => (
-          <li key={item.clientId} className="flex items-center justify-between rounded-lg bg-white p-3">
+          <li key={item.clientId} className="flex items-center justify-between rounded-lg bg-white/[0.06] p-3 ring-1 ring-white/10">
             <span>
               {item.payload.description} · {formatINR(item.payload.claimedAmountPaise)}
-              <span className="block text-xs text-slate-500">
+              <span className="block text-xs text-slate-400">
                 {item.status}
                 {item.receiptBlob ? " · receipt photo stored locally" : ""}
                 {item.lastError ? ` · ${item.lastError}` : ""}

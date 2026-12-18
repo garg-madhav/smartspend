@@ -54,7 +54,7 @@ export function ReportCharts({
       <section className="rounded-2xl border border-violet-100 bg-gradient-to-br from-white to-violet-50/60 p-5 shadow-sm">
         <h2 className="mb-3 font-semibold">Approved spend by category (₹)</h2>
         {categoryData.length === 0 ? (
-          <p className="text-sm text-slate-500">No approved expenses yet.</p>
+          <p className="text-sm text-slate-400">No approved expenses yet.</p>
         ) : (
           <ResponsiveContainer width="100%" height={260}>
             <PieChart>

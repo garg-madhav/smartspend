@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
 export function CreateWorkspaceForm() {
   const router = useRouter();
@@ -87,7 +87,7 @@ export function InviteMemberForm({ workspaceId }: { workspaceId: string }) {
       </div>
       {error && <p className="text-sm text-red-600">{error}</p>}
       {invitePath && (
-        <p className="break-all rounded-lg bg-emerald-50 px-3 py-2 text-sm">
+        <p className="break-all rounded-lg bg-emerald-500/15 px-3 py-2 text-sm">
           Share this invite link (valid 7 days): <strong>{invitePath}</strong>
         </p>
       )}

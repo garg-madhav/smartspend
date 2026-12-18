@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
 
 async function postJson(url: string, body: unknown) {
   const res = await fetch(url, {
@@ -80,7 +80,7 @@ export function ApprovalForm({
           Reject
         </button>
       </div>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-400">
         Approving less than claimed marks it partially approved. Approval does not pay anyone —
         reimbursement is separate.
       </p>
@@ -165,7 +165,7 @@ export function PaymentForm({
       <div className="flex gap-2">
         <button
           type="button"
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-lg border border-white/15 px-3 py-2 text-sm"
           onClick={() => setRows([...rows, { source: "PERSONAL", method: "UPI", amount: "", reference: "" }])}
         >
           + Add split

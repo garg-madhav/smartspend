@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
-const field = "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
-const label = "block text-sm font-medium text-slate-700";
+const field = "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+const label = "block text-sm font-medium text-slate-200";
 
 function parse(raw: string): number | null {
   try { const v = rupeesToPaise(raw); return v >= 0 ? v : null; } catch { return null; }
@@ -93,7 +93,7 @@ export function AmountButton({ url, buttonLabel, placeholder }: { url: string; b
   const [busy, setBusy] = useState(false);
   return (
     <span className="flex items-center gap-2">
-      <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder={placeholder} className="w-24 rounded-lg border border-slate-300 px-2 py-1 text-sm" />
+      <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder={placeholder} className="w-24 rounded-lg border border-white/15 px-2 py-1 text-sm" />
       <button
         disabled={busy || !parse(amount)}
         onClick={async () => { setBusy(true); try { await post(url, { amountPaise: parse(amount) }); setAmount(""); router.refresh(); } finally { setBusy(false); } }}

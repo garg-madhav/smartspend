@@ -31,22 +31,22 @@ export default async function SplitsPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold tracking-tight">Splits, recurring & policies</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         Who owes whom for shared costs, bills that repeat, and spending limits per category.
       </p>
 
-      <section className="mt-8 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-violet-400/30 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-5 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold">
           <Scale className="h-5 w-5 text-violet-600" /> Settle up — who owes whom
         </h2>
         {balances.length === 0 ? (
-          <p className="mt-3 text-sm text-slate-600">
+          <p className="mt-3 text-sm text-slate-300">
             All settled. Split a shared expense (team lunch, cab) from its detail page and balances appear here.
           </p>
         ) : (
           <ul className="mt-4 grid gap-3 sm:grid-cols-2">
             {balances.map((b) => (
-              <li key={b.userId} className="flex items-center justify-between rounded-xl bg-white/80 p-4 shadow-sm">
+              <li key={b.userId} className="flex items-center justify-between rounded-xl bg-black/30 ring-1 ring-white/10 p-4 shadow-sm">
                 <span className="font-medium">{b.name}</span>
                 {b.netPaise >= 0 ? (
                   <span className="flex items-center gap-1.5 font-semibold text-emerald-700">
@@ -63,20 +63,20 @@ export default async function SplitsPage({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-sky-200 bg-gradient-to-br from-sky-50 to-indigo-50 p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-indigo-500/10 p-5 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold">
           <CalendarClock className="h-5 w-5 text-sky-600" /> Recurring expenses
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-300">
           Rent, internet, subscriptions — created automatically as pending expenses when due, so approval still applies.
         </p>
         {recurring.length > 0 && (
           <ul className="mt-4 space-y-2">
             {recurring.map((r) => (
-              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 p-4 shadow-sm">
+              <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/30 ring-1 ring-white/10 p-4 shadow-sm">
                 <span>
                   <span className="font-medium">{r.merchant ?? r.description}</span>
-                  <span className="block text-sm text-slate-500">
+                  <span className="block text-sm text-slate-400">
                     {r.frequency.toLowerCase()} · next {r.nextRunOn.toLocaleDateString("en-IN")}
                     {r.category ? ` · ${r.category.name}` : ""}
                   </span>
@@ -86,25 +86,25 @@ export default async function SplitsPage({
             ))}
           </ul>
         )}
-        <div className="mt-4 rounded-xl bg-white/80 p-4 shadow-sm">
+        <div className="mt-4 rounded-xl bg-black/30 ring-1 ring-white/10 p-4 shadow-sm">
           <RecurringForm workspaceId={workspaceId} categories={categories} />
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-orange-50 p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-amber-400/30 bg-gradient-to-br from-amber-500/20 to-orange-500/10 p-5 shadow-sm">
         <h2 className="flex items-center gap-2 font-semibold">
           <ShieldAlert className="h-5 w-5 text-amber-600" /> Spending policies
         </h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-300">
           Set a limit per category (e.g. Food ₹500 per claim). Claims above it are flagged for review — never auto-rejected.
         </p>
         {overPolicy.length > 0 && (
           <ul className="mt-4 space-y-2">
             {overPolicy.map((e) => (
-              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/80 p-4 shadow-sm">
+              <li key={e.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-black/30 ring-1 ring-white/10 p-4 shadow-sm">
                 <span>
                   <span className="font-medium">{e.merchant ?? e.description}</span>
-                  <span className="block text-sm text-slate-500">
+                  <span className="block text-sm text-slate-400">
                     {e.category?.name} limit {formatINR(e.category?.policyLimitPaise ?? 0)} · by {e.submittedBy.name ?? e.submittedBy.email}
                   </span>
                 </span>
@@ -117,7 +117,7 @@ export default async function SplitsPage({
           </ul>
         )}
         {can(membership.role, "finance:manage") && (
-          <div className="mt-4 rounded-xl bg-white/80 p-4 shadow-sm">
+          <div className="mt-4 rounded-xl bg-black/30 ring-1 ring-white/10 p-4 shadow-sm">
             <PolicyForm workspaceId={workspaceId} categories={categories} />
           </div>
         )}

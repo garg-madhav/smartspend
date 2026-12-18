@@ -10,7 +10,7 @@ import { listCategories } from "@/server/expenses";
 export const dynamic = "force-dynamic";
 
 const emptyState =
-  "rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500";
+  "rounded-xl border border-dashed border-white/15 bg-white/[0.04] px-4 py-8 text-center text-sm text-slate-400";
 
 function formatDate(d: Date) {
   return d.toISOString().slice(0, 10);
@@ -60,7 +60,7 @@ export default async function BudgetsPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold tracking-tight">Budgets</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         Spent counts approved amounts (not claims) inside the budget period.
       </p>
 
@@ -70,28 +70,28 @@ export default async function BudgetsPage({
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm"
             >
               <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-3 text-2xl font-bold">{stat.value}</p>
-              <p className="text-sm font-medium text-slate-700">{stat.label}</p>
-              <p className="text-sm text-slate-500">{stat.detail}</p>
+              <p className="text-sm font-medium text-slate-200">{stat.label}</p>
+              <p className="text-sm text-slate-400">{stat.detail}</p>
             </div>
           );
         })}
       </div>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <h2 className="font-semibold">New budget</h2>
-        <p className="mb-4 mt-1 text-sm text-slate-500">
+        <p className="mb-4 mt-1 text-sm text-slate-400">
           Pick a category (or all of them), set a limit and the period it covers.
         </p>
         <BudgetForm workspaceId={workspaceId} categories={categories} />
       </section>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <h2 className="font-semibold">Your budgets</h2>
         {budgets.length === 0 ? (
           <p className={`mt-4 ${emptyState}`}>
@@ -99,13 +99,13 @@ export default async function BudgetsPage({
             limit.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-white/10">
             {budgets.map((b) => (
               <li key={b.id} className="py-4">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <h3 className="font-semibold">{b.name}</h3>
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-slate-400">
                       {b.category?.name ?? "All categories"} ·{" "}
                       {b.period.toLowerCase()} · {formatDate(b.startsOn)} to{" "}
                       {formatDate(b.endsOn)}
@@ -114,7 +114,7 @@ export default async function BudgetsPage({
                   <StatusBadge status={b.level} />
                 </div>
                 <div
-                  className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"
+                  className="mt-3 h-3 overflow-hidden rounded-full bg-white/[0.08]"
                   role="progressbar"
                   aria-valuenow={Math.min(100, b.percentUsed)}
                   aria-valuemin={0}
@@ -132,9 +132,9 @@ export default async function BudgetsPage({
                     style={{ width: `${Math.min(100, b.percentUsed)}%` }}
                   />
                 </div>
-                <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
+                <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-300">
                   <span>
-                    <strong className="text-slate-900">
+                    <strong className="text-slate-50">
                       {formatINR(b.spentPaise)}
                     </strong>{" "}
                     of {formatINR(b.limitPaise)} used ({b.percentUsed}%)

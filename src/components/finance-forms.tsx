@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+  "w-full rounded-lg border border-white/15 bg-black/40 px-3 text-slate-100 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
 const labelCls =
-  "block text-xs font-semibold uppercase tracking-wide text-slate-500";
+  "block text-xs font-semibold uppercase tracking-wide text-slate-400";
 const primaryBtn =
   "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700";
 
@@ -167,7 +167,7 @@ export function ReturnCashForm({
       <Labelled label="Cash returned (₹)" className="w-40">
         <input className={field} placeholder="e.g. 500" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
       </Labelled>
-      <button className="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium transition hover:border-emerald-400 hover:text-emerald-700">
+      <button className="shrink-0 rounded-lg border border-white/15 bg-white/[0.06] px-4 py-2 text-sm font-medium transition hover:border-emerald-400 hover:text-emerald-700">
         Record cash return
       </button>
       {error && <p className="w-full text-sm text-red-600">{error}</p>}
@@ -192,7 +192,7 @@ export function ConfirmSettlementButtons({
       <button className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-emerald-700" onClick={() => decide(true)}>
         Confirm received
       </button>
-      <button className="rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50" onClick={() => decide(false)}>
+      <button className="rounded-lg border border-red-400/30 bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50" onClick={() => decide(false)}>
         Reject
       </button>
       {error && <span className="text-xs text-red-600">{error}</span>}

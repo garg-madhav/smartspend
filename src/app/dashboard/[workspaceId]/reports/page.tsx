@@ -17,14 +17,14 @@ export default async function ReportsPage({
   const t = report.totals;
 
   const cards = [
-    { label: "Claimed", value: formatINR(t.claimedPaise), tint: "border-sky-200 bg-gradient-to-br from-sky-50 to-white" },
-    { label: "Approved", value: `${formatINR(t.approvedPaise)} (${t.approvalRatePercent}%)` , tint: "border-emerald-200 bg-gradient-to-br from-emerald-50 to-white" },
-    { label: "Pending approvals", value: String(t.pendingCount) , tint: "border-amber-200 bg-gradient-to-br from-amber-50 to-white" },
-    { label: "Reimbursements outstanding", value: formatINR(t.reimbursementOutstandingPaise) , tint: "border-indigo-200 bg-gradient-to-br from-indigo-50 to-white" },
-    { label: "Cash advances outstanding", value: formatINR(t.advancesOutstandingPaise) , tint: "border-orange-200 bg-gradient-to-br from-orange-50 to-white" },
-    { label: "Income (ledger)", value: formatINR(t.incomePaise) , tint: "border-teal-200 bg-gradient-to-br from-teal-50 to-white" },
-    { label: "Open verification flags", value: String(t.openFlags) , tint: "border-rose-200 bg-gradient-to-br from-rose-50 to-white" },
-    { label: "Unmatched bank rows", value: String(t.unmatchedBank) , tint: "border-violet-200 bg-gradient-to-br from-violet-50 to-white" },
+    { label: "Claimed", value: formatINR(t.claimedPaise), tint: "border-sky-400/30 bg-gradient-to-br from-sky-500/20 to-white/5" },
+    { label: "Approved", value: `${formatINR(t.approvedPaise)} (${t.approvalRatePercent}%)` , tint: "border-emerald-400/30 bg-gradient-to-br from-emerald-500/20 to-white/5" },
+    { label: "Pending approvals", value: String(t.pendingCount) , tint: "border-amber-400/30 bg-gradient-to-br from-amber-500/20 to-white/5" },
+    { label: "Reimbursements outstanding", value: formatINR(t.reimbursementOutstandingPaise) , tint: "border-indigo-400/30 bg-gradient-to-br from-indigo-500/20 to-white/5" },
+    { label: "Cash advances outstanding", value: formatINR(t.advancesOutstandingPaise) , tint: "border-orange-400/30 bg-gradient-to-br from-orange-500/20 to-white/5" },
+    { label: "Income (ledger)", value: formatINR(t.incomePaise) , tint: "border-teal-400/30 bg-gradient-to-br from-teal-500/20 to-white/5" },
+    { label: "Open verification flags", value: String(t.openFlags) , tint: "border-rose-400/30 bg-gradient-to-br from-rose-500/20 to-white/5" },
+    { label: "Unmatched bank rows", value: String(t.unmatchedBank) , tint: "border-violet-400/30 bg-gradient-to-br from-violet-500/20 to-white/5" },
   ];
 
   return (
@@ -45,7 +45,7 @@ export default async function ReportsPage({
       <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {cards.map((card) => (
           <article key={card.label} className={`rounded-2xl border p-4 shadow-sm ${card.tint}`}>
-            <p className="text-xs uppercase tracking-wide text-slate-500">{card.label}</p>
+            <p className="text-xs uppercase tracking-wide text-slate-400">{card.label}</p>
             <p className="mt-1 text-lg font-bold">{card.value}</p>
           </article>
         ))}
@@ -56,9 +56,9 @@ export default async function ReportsPage({
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
           <h2 className="mb-3 font-semibold">Category breakdown</h2>
-          {report.categories.length === 0 && <p className="text-sm text-slate-500">No approved expenses yet.</p>}
+          {report.categories.length === 0 && <p className="text-sm text-slate-400">No approved expenses yet.</p>}
           <ul className="space-y-1 text-sm">
             {report.categories.map((c) => (
               <li key={c.category} className="flex justify-between">
@@ -68,9 +68,9 @@ export default async function ReportsPage({
             ))}
           </ul>
         </section>
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <section className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
           <h2 className="mb-3 font-semibold">Top submitters (approved)</h2>
-          {report.topSubmitters.length === 0 && <p className="text-sm text-slate-500">No approved expenses yet.</p>}
+          {report.topSubmitters.length === 0 && <p className="text-sm text-slate-400">No approved expenses yet.</p>}
           <ul className="space-y-1 text-sm">
             {report.topSubmitters.map((s) => (
               <li key={s.name} className="flex justify-between">

@@ -26,11 +26,11 @@ export default async function NewExpensePage({
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
       <h1 className="text-2xl font-bold">New expense</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         Upload a receipt to pre-fill the form, or enter everything manually.
         Submitting sends it for approval — it does not approve or reimburse it.
       </p>
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
         <ExpenseForm workspaceId={workspaceId} categories={categories} />
       </div>
     </main>

@@ -31,7 +31,7 @@ export default function Home() {
           SmartSpend
         </div>
         <nav className="flex items-center gap-3 text-sm font-medium">
-          <a href="/login" className="text-slate-700">Sign in</a>
+          <a href="/login" className="text-slate-200">Sign in</a>
           <a href="/register" className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1.5 text-white shadow-md shadow-emerald-500/25">
             Create account
           </a>
@@ -48,7 +48,7 @@ export default function Home() {
             in one trustworthy place.
           </span>
         </h1>
-        <p className="mt-4 max-w-2xl text-lg text-slate-600">
+        <p className="mt-4 max-w-2xl text-lg text-slate-300">
           Submit expenses with receipts, get them approved, track who paid and how,
           settle cash advances, and keep proper books — without confusing approval,
           payment and reimbursement.
@@ -72,22 +72,22 @@ export default function Home() {
 
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <h2 className="text-2xl font-bold">Everything your team money needs</h2>
-        <p className="mt-1 text-slate-600">One place for expenses, approvals, reimbursements, cash advances, budgets and proper books.</p>
+        <p className="mt-1 text-slate-300">One place for expenses, approvals, reimbursements, cash advances, budgets and proper books.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
-            <article key={f.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+            <article key={f.title} className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
               <span className={`inline-flex rounded-2xl bg-gradient-to-br p-2.5 text-white shadow-md ${f.color}`}>
                 <f.icon className="h-5 w-5" />
               </span>
               <h3 className="mt-3 font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm text-slate-600">{f.text}</p>
+              <p className="mt-1 text-sm text-slate-300">{f.text}</p>
               <span className="mt-3 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">{f.status}</span>
             </article>
           ))}
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 py-8 text-center text-sm text-slate-500">
+      <footer className="border-t border-white/10 py-8 text-center text-sm text-slate-400">
         SmartSpend — a portfolio SaaS project, built step by step.
       </footer>
     </main>

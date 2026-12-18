@@ -67,32 +67,32 @@ export default async function ExpenseDetailPage({
   return (
     <main className="mx-auto max-w-3xl px-6 py-12">
       <h1 className="text-2xl font-bold">{expense.merchant ?? expense.description}</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         {expense.description} · {expense.category?.name ?? "Uncategorised"} ·{" "}
         {new Date(expense.expenseDate).toLocaleDateString("en-IN")} · by{" "}
         {expense.submittedBy.name ?? expense.submittedBy.email}
       </p>
 
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-slate-500">Claimed</p>
+        <div className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10 shadow-sm">
+          <p className="text-xs text-slate-400">Claimed</p>
           <p className="text-lg font-semibold">{formatINR(expense.claimedAmountPaise)}</p>
         </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-slate-500">Approved</p>
+        <div className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10 shadow-sm">
+          <p className="text-xs text-slate-400">Approved</p>
           <p className="text-lg font-semibold">
             {expense.approvedAmountPaise != null
               ? formatINR(expense.approvedAmountPaise)
               : "Pending"}
           </p>
         </div>
-        <div className="rounded-xl bg-white p-4 shadow-sm">
-          <p className="text-xs text-slate-500">Status</p>
+        <div className="rounded-xl bg-white/[0.06] p-4 ring-1 ring-white/10 shadow-sm">
+          <p className="text-xs text-slate-400">Status</p>
           <p className="text-lg font-semibold">{expense.status.replaceAll("_", " ")}</p>
         </div>
       </div>
       {duePaise != null && (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-sm">
+        <p className="mt-3 rounded-lg bg-emerald-500/15 px-4 py-3 text-sm">
           Reimbursement due to submitter: <strong>{formatINR(duePaise)}</strong>{" "}
           {can(member.role, "reimbursement:pay") && duePaise > 0 && (
             <GenerateReimbursementsButton workspaceId={workspaceId} expenseId={expenseId} />
@@ -101,7 +101,7 @@ export default async function ExpenseDetailPage({
       )}
 
       {canApprove && (
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
           <h2 className="font-semibold">Approve or reject</h2>
           <div className="mt-3">
             <ApprovalForm
@@ -114,12 +114,12 @@ export default async function ExpenseDetailPage({
         </section>
       )}
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
         <h2 className="font-semibold">
           How it was paid ({formatINR(allocatedPaise)} of {formatINR(expense.claimedAmountPaise)}{" "}
           allocated)
         </h2>
-        <ul className="mt-3 space-y-1 text-sm text-slate-700">
+        <ul className="mt-3 space-y-1 text-sm text-slate-200">
           {expense.allocations.map((a) => (
             <li key={a.id}>
               {formatINR(a.amountPaise)} · {a.payment.method.replaceAll("_", " ")} ·{" "}
@@ -138,10 +138,10 @@ export default async function ExpenseDetailPage({
         )}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
         <h2 className="font-semibold">Cash verification</h2>
         {(expense.journeyFrom || expense.journeyTo) && (
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-300">
             Journey: {expense.journeyFrom} → {expense.journeyTo}
             {expense.distanceMeters && ` · ${(expense.distanceMeters / 1000).toFixed(1)} km`}
             {expense.estimatedFarePaise != null &&
@@ -151,17 +151,17 @@ export default async function ExpenseDetailPage({
         {expense.verificationFlags.length > 0 ? (
           <ul className="mt-3 space-y-1 text-sm">
             {expense.verificationFlags.map((f) => (
-              <li key={f.id} className="rounded-lg bg-amber-50 px-3 py-2">
+              <li key={f.id} className="rounded-lg bg-amber-500/15 px-3 py-2">
                 ⚠️ {f.type.replaceAll("_", " ")} (severity {f.severity}) — review, not an
                 accusation
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-2 text-sm text-slate-500">No verification flags. Run checks after recording a cash payment.</p>
+          <p className="mt-2 text-sm text-slate-400">No verification flags. Run checks after recording a cash payment.</p>
         )}
         {expense.witnesses.length > 0 && (
-          <ul className="mt-3 space-y-1 text-sm text-slate-700">
+          <ul className="mt-3 space-y-1 text-sm text-slate-200">
             {expense.witnesses.map((w) => (
               <li key={w.id}>
                 Witness {w.witness.name ?? w.witness.email}: {w.status}
@@ -170,7 +170,7 @@ export default async function ExpenseDetailPage({
           </ul>
         )}
         {expense.vendorConfirmations.length > 0 && (
-          <ul className="mt-2 space-y-1 text-sm text-slate-700">
+          <ul className="mt-2 space-y-1 text-sm text-slate-200">
             {expense.vendorConfirmations.map((v) => (
               <li key={v.id}>
                 Vendor confirmation: {v.status}
@@ -198,7 +198,7 @@ export default async function ExpenseDetailPage({
       {expense.approvalHistory.length > 0 && (
         <section className="mt-8">
           <h2 className="font-semibold">Approval history</h2>
-          <ul className="mt-2 space-y-1 text-sm text-slate-700">
+          <ul className="mt-2 space-y-1 text-sm text-slate-200">
             {expense.approvalHistory.map((h) => (
               <li key={h.id}>
                 {h.action.replaceAll("_", " ")}
@@ -211,24 +211,24 @@ export default async function ExpenseDetailPage({
         </section>
       )}
 
-      <section className="mt-8 rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-orange-50 p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-rose-400/30 bg-gradient-to-br from-rose-500/20 to-orange-500/10 p-5 shadow-sm">
         <h2 className="font-semibold">College event</h2>
-        <p className="mt-1 text-sm text-slate-600">Tag this expense to a fest or workshop so its budget and P&amp;L stay accurate.</p>
+        <p className="mt-1 text-sm text-slate-300">Tag this expense to a fest or workshop so its budget and P&amp;L stay accurate.</p>
         <div className="mt-3 max-w-sm">
           <TagEventSelect workspaceId={workspaceId} expenseId={expenseId} events={clubEvents} currentEventId={expense.eventId} />
         </div>
       </section>
 
-      <section className="mt-8 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-fuchsia-50 p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-violet-400/30 bg-gradient-to-br from-violet-500/20 to-fuchsia-500/10 p-5 shadow-sm">
         <h2 className="font-semibold">Split this expense</h2>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-slate-300">
           Shared cost? Split the {expense.approvedAmountPaise != null ? "approved" : "claimed"} amount
           equally — who owes whom, separate from approval and reimbursement.
         </p>
         {splits.length > 0 && (
           <ul className="mt-4 space-y-2">
             {splits.map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-white/80 p-3 shadow-sm">
+              <li key={s.id} className="flex items-center justify-between gap-3 rounded-xl bg-black/30 ring-1 ring-white/10 p-3 shadow-sm">
                 <span className="font-medium">{s.user.name ?? s.user.email}</span>
                 <span className="flex items-center gap-2">
                   <StatusBadge status={s.status} />
@@ -252,9 +252,9 @@ export default async function ExpenseDetailPage({
         <h2 className="font-semibold">Comments</h2>
         <ul className="mt-2 space-y-2 text-sm">
           {expense.comments.map((c) => (
-            <li key={c.id} className="rounded-lg bg-white p-3 shadow-sm">
+            <li key={c.id} className="rounded-lg bg-white/[0.06] p-3 ring-1 ring-white/10 shadow-sm">
               <span className="font-medium">{c.author.name ?? c.author.email}</span>
-              <span className="block text-slate-700">{c.body}</span>
+              <span className="block text-slate-200">{c.body}</span>
             </li>
           ))}
         </ul>

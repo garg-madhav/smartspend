@@ -9,7 +9,7 @@ export default async function InvitePage({
   return (
     <main className="mx-auto max-w-md px-6 py-16">
       <h1 className="text-2xl font-bold">You’ve been invited to a SmartSpend workspace</h1>
-      <p className="mt-2 text-slate-600">
+      <p className="mt-2 text-slate-300">
         Sign in with the email this invitation was sent to, then accept below.
       </p>
       <div className="mt-6">

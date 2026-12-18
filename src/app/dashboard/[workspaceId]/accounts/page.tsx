@@ -27,7 +27,7 @@ import { StatusBadge } from "@/components/status-badge";
 export const dynamic = "force-dynamic";
 
 const emptyState =
-  "rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500";
+  "rounded-xl border border-dashed border-white/15 bg-white/[0.04] px-4 py-8 text-center text-sm text-slate-400";
 
 const ACCOUNT_ICONS: Record<string, typeof Landmark> = {
   BANK: Landmark,
@@ -102,7 +102,7 @@ export default async function AccountsPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold tracking-tight">Accounts &amp; ledger</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         Double-entry books: every entry balances, posted entries are immutable,
         corrections are reversals. Balances are derived from journal lines.
       </p>
@@ -113,20 +113,20 @@ export default async function AccountsPage({
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm"
             >
               <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-3 text-2xl font-bold">{stat.value}</p>
-              <p className="text-sm font-medium text-slate-700">{stat.label}</p>
-              <p className="text-sm text-slate-500">{stat.detail}</p>
+              <p className="text-sm font-medium text-slate-200">{stat.label}</p>
+              <p className="text-sm text-slate-400">{stat.detail}</p>
             </div>
           );
         })}
       </div>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <h2 className="font-semibold">Financial accounts</h2>
         {accounts.length === 0 ? (
           <p className={`mt-4 ${emptyState}`}>
@@ -142,13 +142,13 @@ export default async function AccountsPage({
               return (
                 <article
                   key={a.id}
-                  className="rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+                  className="rounded-xl border border-white/10 bg-white/[0.04]/60 p-4"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="inline-flex rounded-lg bg-emerald-100 p-1.5 text-emerald-700">
                       <Icon className="h-4 w-4" />
                     </span>
-                    <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium text-slate-600">
+                    <span className="rounded-full bg-slate-200/70 px-2 py-0.5 text-xs font-medium text-slate-300">
                       {a.type.charAt(0) + a.type.slice(1).toLowerCase()}
                     </span>
                   </div>
@@ -156,7 +156,7 @@ export default async function AccountsPage({
                   <p className="mt-1 text-xl font-bold">
                     {formatINR(a.balancePaise)}
                   </p>
-                  <p className="text-xs text-slate-500">Current balance</p>
+                  <p className="text-xs text-slate-400">Current balance</p>
                 </article>
               );
             })}
@@ -184,7 +184,7 @@ export default async function AccountsPage({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-semibold">Trial balance</h2>
           <span
@@ -202,23 +202,23 @@ export default async function AccountsPage({
             {tb.balanced ? "Balanced" : "Not balanced"}
           </span>
         </div>
-        <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+        <div className="mt-4 overflow-x-auto rounded-xl border border-white/10">
           <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-left">
+            <thead className="bg-white/[0.04] text-left">
               <tr>
-                <th className="p-3 font-semibold text-slate-600">Ledger account</th>
-                <th className="p-3 font-semibold text-slate-600">Type</th>
-                <th className="p-3 text-right font-semibold text-slate-600">Balance</th>
+                <th className="p-3 font-semibold text-slate-300">Ledger account</th>
+                <th className="p-3 font-semibold text-slate-300">Type</th>
+                <th className="p-3 text-right font-semibold text-slate-300">Balance</th>
               </tr>
             </thead>
             <tbody>
               {tb.rows.map((r) => (
                 <tr key={r.id} className="border-t border-slate-100">
                   <td className="p-3">
-                    <span className="text-slate-500">{r.code}</span> · {r.name}
+                    <span className="text-slate-400">{r.code}</span> · {r.name}
                   </td>
                   <td className="p-3">
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                    <span className="rounded-full bg-white/[0.08] px-2 py-0.5 text-xs font-medium text-slate-300">
                       {r.type.charAt(0) + r.type.slice(1).toLowerCase()}
                     </span>
                   </td>
@@ -229,7 +229,7 @@ export default async function AccountsPage({
               ))}
               {tb.rows.length === 0 && (
                 <tr>
-                  <td className="p-6 text-center text-slate-500" colSpan={3}>
+                  <td className="p-6 text-center text-slate-400" colSpan={3}>
                     No journal entries yet — balances will appear here once
                     money moves.
                   </td>
@@ -237,7 +237,7 @@ export default async function AccountsPage({
               )}
             </tbody>
             {tb.rows.length > 0 && (
-              <tfoot className="border-t border-slate-200 bg-slate-50 text-sm">
+              <tfoot className="border-t border-white/10 bg-white/[0.04] text-sm">
                 <tr>
                   <td className="p-3 font-semibold" colSpan={2}>
                     Total debits / credits
@@ -252,7 +252,7 @@ export default async function AccountsPage({
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <h2 className="font-semibold">Journal entries</h2>
         {journal.length === 0 ? (
           <p className={`mt-4 ${emptyState}`}>
@@ -260,13 +260,13 @@ export default async function AccountsPage({
             above posts the first one.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-white/10">
             {journal.map((entry) => (
               <li key={entry.id} className="py-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="min-w-0 font-medium">
                     {entry.description}
-                    <span className="ml-2 text-sm font-normal text-slate-500">
+                    <span className="ml-2 text-sm font-normal text-slate-400">
                       {entry.entryDate.toISOString().slice(0, 10)}
                     </span>
                   </p>
@@ -280,13 +280,13 @@ export default async function AccountsPage({
                     )}
                   </span>
                 </div>
-                <ul className="mt-2 space-y-1 text-sm text-slate-700">
+                <ul className="mt-2 space-y-1 text-sm text-slate-200">
                   {entry.lines.map((l) => (
                     <li
                       key={l.id}
                       className="flex items-baseline justify-between gap-4"
                     >
-                      <span className={l.debitPaise > 0 ? "" : "pl-6 text-slate-600"}>
+                      <span className={l.debitPaise > 0 ? "" : "pl-6 text-slate-300"}>
                         <span className="mr-2 inline-block w-6 text-xs font-semibold uppercase text-slate-400">
                           {l.debitPaise > 0 ? "Dr" : "Cr"}
                         </span>

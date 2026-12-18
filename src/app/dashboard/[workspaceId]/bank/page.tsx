@@ -11,7 +11,7 @@ import { listFinancialAccounts } from "@/server/accounting";
 export const dynamic = "force-dynamic";
 
 const emptyState =
-  "rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500";
+  "rounded-xl border border-dashed border-white/15 bg-white/[0.04] px-4 py-8 text-center text-sm text-slate-400";
 
 export default async function BankPage({
   params,
@@ -65,7 +65,7 @@ export default async function BankPage({
   return (
     <main className="mx-auto max-w-5xl px-4 py-5 sm:px-6 sm:py-10">
       <h1 className="text-3xl font-bold tracking-tight">Bank reconciliation</h1>
-      <p className="mt-1 text-slate-600">
+      <p className="mt-1 text-slate-300">
         Import a statement CSV, then auto-match rows to ledger entries.
         Re-importing the same statement is safe — duplicates are skipped.
       </p>
@@ -76,22 +76,22 @@ export default async function BankPage({
           return (
             <div
               key={stat.label}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm"
             >
               <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
                 <Icon className="h-5 w-5" />
               </span>
               <p className="mt-3 text-2xl font-bold">{stat.value}</p>
-              <p className="text-sm font-medium text-slate-700">{stat.label}</p>
-              <p className="text-sm text-slate-500">{stat.detail}</p>
+              <p className="text-sm font-medium text-slate-200">{stat.label}</p>
+              <p className="text-sm text-slate-400">{stat.detail}</p>
             </div>
           );
         })}
       </div>
 
-      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-8 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <h2 className="font-semibold">Import statement</h2>
-        <p className="mb-4 mt-1 text-sm text-slate-500">
+        <p className="mb-4 mt-1 text-sm text-slate-400">
           Choose the account the statement belongs to, then pick the CSV file
           your bank exported.
         </p>
@@ -111,10 +111,10 @@ export default async function BankPage({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+      <section className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-5 backdrop-blur shadow-sm">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="font-semibold">Statement rows</h2>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-400">
             {matched} matched · {unmatched} unmatched
             {ignored > 0 ? ` · ${ignored} ignored` : ""}
           </p>
@@ -125,7 +125,7 @@ export default async function BankPage({
             its rows will appear here for matching.
           </p>
         ) : (
-          <ul className="mt-2 divide-y divide-slate-100">
+          <ul className="mt-2 divide-y divide-white/10">
             {transactions.map((t) => (
               <li
                 key={t.id}
@@ -133,7 +133,7 @@ export default async function BankPage({
               >
                 <div className="min-w-0">
                   <p className="truncate font-medium">{t.description}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs text-slate-400">
                     {t.transactionDate.toISOString().slice(0, 10)} ·{" "}
                     {t.financialAccount.name}
                     {t.reference && ` · ref ${t.reference}`}

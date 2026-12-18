@@ -15,7 +15,7 @@ export function AuthShell({
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
       <section className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-sky-950 p-12 text-white lg:flex lg:flex-col">
-        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" />
+        <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/150/20 blur-3xl" />
         <Link href="/" className="relative flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 font-bold shadow-lg shadow-emerald-500/30">
             ₹
@@ -48,11 +48,11 @@ export function AuthShell({
             ₹
           </span>
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-          <p className="mt-1 text-slate-600">{subtitle}</p>
-          <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <p className="mt-1 text-slate-300">{subtitle}</p>
+          <div className="mt-6 rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur/[0.06] p-6 backdrop-blur shadow-sm">
             {children}
           </div>
-          <p className="mt-4 text-sm text-slate-600">{footer}</p>
+          <p className="mt-4 text-sm text-slate-300">{footer}</p>
         </div>
       </section>
     </main>
