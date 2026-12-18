@@ -1,0 +1,73 @@
+# SmartSpend
+
+**AI-Powered Expense and Financial Management Platform** for college clubs, teams,
+startups and small businesses.
+
+SmartSpend combines team expense management (submit → receipt → AI extraction →
+approval → reimbursement, plus cash advances) with business financial management
+(accounts, income/expenses, budgets, bank import & reconciliation, double-entry
+ledger, reports).
+
+## Status
+
+| Area | Status |
+| --- | --- |
+| Landing page + claimed/approved/reimbursed demo | ✅ Implemented |
+| Money helpers (integer paise) + unit tests | ✅ Implemented & tested |
+| Role/permission model, Zod validation schemas | ✅ Implemented (library level) |
+| Prisma schema: users, workspaces, members, invitations, settings, expenses, audit log | ✅ Designed (Phase 1) |
+| Auth, workspace CRUD, invitations UI | 🚧 Phase 1 — next |
+| Receipt upload + AI extraction | 📋 Planned (Phase 2) |
+| Approvals, payment allocations | 📋 Planned (Phase 3) |
+| Reimbursements, cash advances | 📋 Planned (Phase 4) |
+| Financial accounts, double-entry accounting | 📋 Planned (Phase 5) |
+| Offline-first sync | 📋 Planned (Phase 6) |
+| Cash verification / fraud detection | 📋 Planned (Phase 7) |
+| Budgets, bank import, reconciliation | 📋 Planned (Phase 8) |
+| Reports, dashboards, deployment hardening | 📋 Planned (Phase 9) |
+
+Nothing above marked "planned" is implemented yet.
+
+## Core rules
+
+1. **Separate concepts:** Expense (what was bought) ≠ Payment (money moved) ≠
+   Payment Allocation (which source paid) ≠ Reimbursement (owed to a member) ≠
+   Approval (accepted?) ≠ Ledger Transaction (accounting impact).
+2. **Money is integer paise.** ₹150.50 = `15050`. Never floating-point.
+3. **Claimed ≠ approved.** Approvers may approve less than claimed (e.g. claim
+   ₹200 for a ₹150 auto ride). Reimbursement is based on the approved amount.
+4. **Tenant isolation:** every query is scoped to an authorised workspace;
+   membership and role are checked on the server, never trusted from the client.
+5. **Honest verification:** a photo or AI cannot prove the exact cash paid.
+   Verification (vendor QR/OTP, journey details, witnesses, fare estimates,
+   pattern detection) reduces misuse — it does not fake certainty.
+
+## Tech stack
+
+Next.js (App Router) · TypeScript · Tailwind CSS · shadcn/ui (to be added) ·
+PostgreSQL · Prisma · Auth.js (Phase 1) · React Hook Form + Zod ·
+OpenAI Vision (Phase 2) · S3-compatible storage · Recharts · Lucide ·
+Vitest + Playwright · Vercel. Modular monolith, not microservices.
+
+## Getting started
+
+```bash
+npm install
+cp .env.example .env   # set DATABASE_URL etc.
+npm run dev            # http://localhost:3000
+npm test               # unit tests
+npm run typecheck
+npm run build
+```
+
+Database (once PostgreSQL is available):
+
+```bash
+npm run db:migrate
+```
+
+## Docs
+
+- [Architecture](docs/architecture.md)
+- [Database design](docs/database-design.md)
+- [Roadmap](docs/roadmap.md)

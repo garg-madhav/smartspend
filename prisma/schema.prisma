@@ -1,0 +1,144 @@
+// SmartSpend — Phase 1 schema (auth, workspaces, roles) + core expense concepts.
+// Full design rationale: docs/database-design.md
+// Money: integer minor units (paise). Never Float for money.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  FINANCE_MANAGER
+  APPROVER
+  MEMBER
+  VIEWER
+}
+
+enum ExpenseStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  PARTIALLY_APPROVED
+  REJECTED
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships    WorkspaceMember[]
+  ownedWorkspaces Workspace[]     @relation("WorkspaceOwner")
+  submittedExpenses Expense[]    @relation("ExpenseSubmitter")
+  auditLogs      AuditLog[]
+}
+
+model Workspace {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  currency  String   @default("INR")
+  ownerId   String
+  owner     User     @relation("WorkspaceOwner", fields: [ownerId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members     WorkspaceMember[]
+  invitations WorkspaceInvitation[]
+  settings    WorkspaceSettings?
+  expenses    Expense[]
+  auditLogs   AuditLog[]
+
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model WorkspaceInvitation {
+  id          String        @id @default(cuid())
+  workspaceId String
+  email       String
+  role        WorkspaceRole @default(MEMBER)
+  tokenHash   String        @unique // store a hash, never the raw token
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, email])
+  @@index([workspaceId])
+}
+
+model WorkspaceSettings {
+  id                    String  @id @default(cuid())
+  workspaceId           String  @unique
+  // Cash policy examples (Phase 7): require evidence above a threshold.
+  cashEvidenceThresholdPaise Int @default(50000)
+  requireWitnessForCash      Boolean @default(false)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+// Expense = what was bought. Payment/allocation/reimbursement/approval are separate (later phases).
+model Expense {
+  id            String        @id @default(cuid())
+  workspaceId   String
+  submittedById String
+  clientId      String // client-generated UUID for offline sync idempotency
+  merchant      String?
+  description   String
+  expenseDate   DateTime
+  currency      String        @default("INR")
+  claimedAmountPaise  Int
+  approvedAmountPaise Int? // null until an approver decides
+  status        ExpenseStatus @default(PENDING)
+  version       Int           @default(1) // optimistic locking against concurrent approvals
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  submittedBy User      @relation("ExpenseSubmitter", fields: [submittedById], references: [id])
+
+  @@unique([workspaceId, clientId])
+  @@index([workspaceId, status, expenseDate])
+  @@index([workspaceId, submittedById])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  workspaceId String?
+  actorId     String?
+  action      String
+  entityType  String
+  entityId    String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  workspace Workspace? @relation(fields: [workspaceId], references: [id], onDelete: SetNull)
+  actor     User?      @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, createdAt])
+  @@index([entityType, entityId])
+}
