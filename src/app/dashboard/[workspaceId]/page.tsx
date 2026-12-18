@@ -1,11 +1,32 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import {
+  ArrowRight,
+  Clock,
+  HandCoins,
+  Plus,
+  ShieldAlert,
+  Wallet,
+} from "lucide-react";
 import { auth } from "@/server/auth";
 import { db } from "@/lib/db";
+import { formatINR } from "@/lib/money";
 import { can } from "@/lib/permissions";
 import { HttpError, requireWorkspaceMember } from "@/server/workspaces";
+import { getWorkspaceReport } from "@/server/reports";
 import { InviteMemberForm } from "@/components/workspace-forms";
+import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+}
 
 export default async function WorkspacePage({
   params,
@@ -24,63 +45,167 @@ export default async function WorkspacePage({
     throw error;
   }
 
-  const members = await db.workspaceMember.findMany({
-    where: { workspaceId },
-    include: { user: { select: { name: true, email: true } } },
-    orderBy: { createdAt: "asc" },
-  });
+  const [members, report, recent] = await Promise.all([
+    db.workspaceMember.findMany({
+      where: { workspaceId },
+      include: { user: { select: { name: true, email: true } } },
+      orderBy: { createdAt: "asc" },
+    }),
+    getWorkspaceReport(session.user.id, workspaceId),
+    db.expense.findMany({
+      where: { workspaceId },
+      include: { submittedBy: { select: { name: true, email: true } } },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+  ]);
+  const t = report.totals;
+
+  const stats = [
+    {
+      label: "Pending approvals",
+      value: String(t.pendingCount),
+      icon: Clock,
+      href: `/dashboard/${workspaceId}/expenses`,
+      tone: "bg-amber-100 text-amber-700",
+    },
+    {
+      label: "Approved spend",
+      value: formatINR(t.approvedPaise),
+      icon: Wallet,
+      href: `/dashboard/${workspaceId}/reports`,
+      tone: "bg-emerald-100 text-emerald-700",
+    },
+    {
+      label: "Reimbursements due",
+      value: formatINR(t.reimbursementOutstandingPaise),
+      icon: HandCoins,
+      href: `/dashboard/${workspaceId}/finance`,
+      tone: "bg-sky-100 text-sky-700",
+    },
+    {
+      label: "Verification flags",
+      value: String(t.openFlags),
+      icon: ShieldAlert,
+      href: `/dashboard/${workspaceId}/expenses`,
+      tone: "bg-red-100 text-red-700",
+    },
+  ];
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-bold">{membership.workspace.name}</h1>
-      <p className="mt-1 text-slate-600">
-        Your role: {membership.role.replaceAll("_", " ")} · Currency: {membership.workspace.currency}
-      </p>
-
-      <p className="mt-4">
-        <a
-          href={`/dashboard/${workspaceId}/expenses`}
-          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white"
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {membership.workspace.name}
+          </h1>
+          <p className="mt-1 text-slate-600">
+            {membership.role.replaceAll("_", " ")} · {membership.workspace.currency} ·
+            claimed {formatINR(t.claimedPaise)}, approved {t.approvalRatePercent}%
+          </p>
+        </div>
+        <Link
+          href={`/dashboard/${workspaceId}/expenses/new`}
+          className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-emerald-700"
         >
-          View expenses
-        </a>{" "}
-        <a
-          href={`/dashboard/${workspaceId}/finance`}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium"
-        >
-          Reimbursements & advances
-        </a>{" "}
-        <a
-          href={`/dashboard/${workspaceId}/accounts`}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium"
-        >
-          Accounts & ledger
-        </a>
-      </p>
+          <Plus className="h-4 w-4" /> New expense
+        </Link>
+      </div>
 
-      <h2 className="mt-8 font-semibold">Members</h2>
-      <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-        {members.map((m) => (
-          <li key={m.id} className="flex items-center justify-between p-4">
-            <span>
-              <span className="font-medium">{m.user.name ?? m.user.email}</span>
-              <span className="block text-sm text-slate-500">{m.user.email}</span>
-            </span>
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
-              {m.role.replaceAll("_", " ")}
-            </span>
-          </li>
-        ))}
-      </ul>
+      <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              key={stat.label}
+              href={stat.href}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow"
+            >
+              <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-2xl font-bold">{stat.value}</p>
+              <p className="text-sm text-slate-500">{stat.label}</p>
+            </Link>
+          );
+        })}
+      </div>
 
-      {can(membership.role, "member:invite") && (
-        <>
-          <h2 className="mt-8 font-semibold">Invite a member</h2>
-          <div className="mt-3">
-            <InviteMemberForm workspaceId={workspaceId} />
+      <div className="mt-8 grid gap-6 lg:grid-cols-5">
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-3">
+          <div className="flex items-center justify-between">
+            <h2 className="font-semibold">Recent expenses</h2>
+            <Link
+              href={`/dashboard/${workspaceId}/expenses`}
+              className="flex items-center gap-1 text-sm font-medium text-emerald-700"
+            >
+              View all <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-        </>
-      )}
+          {recent.length === 0 ? (
+            <p className="mt-4 text-sm text-slate-500">
+              No expenses yet. Submit your first one — it works offline too.
+            </p>
+          ) : (
+            <ul className="mt-3 divide-y divide-slate-100">
+              {recent.map((e) => (
+                <li key={e.id}>
+                  <Link
+                    href={`/dashboard/${workspaceId}/expenses/${e.id}`}
+                    className="flex items-center justify-between gap-3 py-3"
+                  >
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">
+                        {e.merchant ?? e.description}
+                      </span>
+                      <span className="block text-sm text-slate-500">
+                        by {e.submittedBy.name ?? e.submittedBy.email}
+                      </span>
+                    </span>
+                    <span className="flex shrink-0 items-center gap-3">
+                      <StatusBadge status={e.status} />
+                      <span className="font-semibold">
+                        {formatINR(e.claimedAmountPaise)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-2">
+          <h2 className="font-semibold">Members ({members.length})</h2>
+          <ul className="mt-3 space-y-3">
+            {members.map((m) => {
+              const name = m.user.name ?? m.user.email;
+              return (
+                <li key={m.id} className="flex items-center gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
+                    {initials(name)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium">{name}</span>
+                    <span className="block truncate text-sm text-slate-500">
+                      {m.user.email}
+                    </span>
+                  </span>
+                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium">
+                    {m.role.replaceAll("_", " ")}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          {can(membership.role, "member:invite") && (
+            <div className="mt-5 border-t border-slate-100 pt-4">
+              <h3 className="mb-2 text-sm font-semibold">Invite a member</h3>
+              <InviteMemberForm workspaceId={workspaceId} />
+            </div>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

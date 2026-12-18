@@ -13,9 +13,9 @@ export default async function DashboardPage() {
   const memberships = await listMyWorkspaces(session.user.id);
 
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
+    <main className="mx-auto max-w-4xl px-6 py-12">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Your workspaces</h1>
+        <h1 className="text-3xl font-bold tracking-tight">Your workspaces</h1>
         <form
           action={async () => {
             "use server";
@@ -27,7 +27,7 @@ export default async function DashboardPage() {
       </div>
       <p className="mt-1 text-slate-600">Signed in as {session.user.email}</p>
 
-      <div className="mt-6 space-y-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {memberships.length === 0 && (
           <p className="rounded-xl bg-white p-4 text-slate-600">
             No workspaces yet. Create your first one below — you’ll be its Owner.
@@ -37,9 +37,9 @@ export default async function DashboardPage() {
           <Link
             key={m.id}
             href={`/dashboard/${m.workspaceId}`}
-            className="flex items-center justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+            className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow"
           >
-            <span className="font-medium">{m.workspace.name}</span>
+            <span><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 font-bold text-emerald-800">{m.workspace.name[0]}</span><span className="mt-3 block font-semibold">{m.workspace.name}</span></span>
             <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
               {m.role.replaceAll("_", " ")}
             </span>

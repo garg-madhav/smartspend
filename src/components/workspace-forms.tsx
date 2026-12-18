@@ -65,7 +65,7 @@ export function InviteMemberForm({ workspaceId }: { workspaceId: string }) {
 
   return (
     <form onSubmit={onSubmit} className="space-y-2">
-      <div className="flex gap-2">
+      <div className="flex flex-col gap-2">
         <input
           className={field}
           type="email"
