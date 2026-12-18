@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/server/auth";
 import { db } from "@/lib/db";
 import { AppShell } from "@/components/app-shell";
+import { GuidedTour } from "@/components/guided-tour";
 
 export default async function WorkspaceLayout({
   children,
@@ -26,6 +27,7 @@ export default async function WorkspaceLayout({
       userName={session.user.name ?? session.user.email ?? ""}
     >
       {children}
+      <GuidedTour />
     </AppShell>
   );
 }
