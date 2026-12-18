@@ -37,6 +37,7 @@ model User {
   passwordHash String?
   emailVerified DateTime?
   upiId     String? // for UPI pay links (Phase 12)
+  isPlatformAdmin Boolean @default(false) // SmartSpend owner admin panel
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -867,4 +868,17 @@ model MembershipDue {
 
   @@unique([workspaceId, userId, periodLabel])
   @@index([workspaceId, status])
+}
+
+model EmailOtp {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String // SHA-256 of the 6-digit code, never the code itself
+  purpose   String   @default("verify") // verify | reset
+  attempts  Int      @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email, purpose])
 }

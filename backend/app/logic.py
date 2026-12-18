@@ -205,3 +205,15 @@ def approval_reminders(expenses: list[dict], now_ts: int, stale_days: int = 3) -
     return [{"id": e["id"], "days_waiting": (now_ts - e["created_at_ts"]) // 86400}
             for e in expenses if e.get("status") == "PENDING"
             and now_ts - e["created_at_ts"] >= stale_days * 86400]
+
+def otp_valid(code_hash: str, stored_hash: str, expires_at_ts: int, now_ts: int, attempts: int, used: bool) -> tuple[bool, str]:
+    """OTP rules: 10-minute life, max 5 tries, single use, hash must match."""
+    if used:
+        return False, "This code was already used. Request a new one."
+    if now_ts > expires_at_ts:
+        return False, "This code has expired. Request a new one."
+    if attempts >= 5:
+        return False, "Too many wrong tries. Request a new code."
+    if code_hash != stored_hash:
+        return False, "Wrong code. Please check and try again."
+    return True, "Verified"

@@ -98,3 +98,10 @@ def test_approval_reminders():
             {"id": "new", "status": "PENDING", "created_at_ts": now - 86400},
             {"id": "done", "status": "APPROVED", "created_at_ts": 0}]
     assert logic.approval_reminders(rows, now) == [{"id": "old", "days_waiting": 10}]
+
+def test_otp_rules():
+    assert logic.otp_valid("h", "h", 1000, 500, 0, False)[0] is True
+    assert logic.otp_valid("x", "h", 1000, 500, 0, False)[0] is False
+    assert logic.otp_valid("h", "h", 1000, 1500, 0, False)[0] is False  # expired
+    assert logic.otp_valid("h", "h", 1000, 500, 5, False)[0] is False   # too many tries
+    assert logic.otp_valid("h", "h", 1000, 500, 0, True)[0] is False    # already used

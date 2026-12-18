@@ -26,6 +26,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
 
         const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!ok) return null;
+        // Once email sending is configured, unverified accounts cannot sign in.
+        if (process.env.RESEND_API_KEY && !user.emailVerified) return null;
 
         return { id: user.id, email: user.email, name: user.name };
       },

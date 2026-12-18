@@ -13,6 +13,8 @@ type FormValues = z.infer<typeof registerSchema>;
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
+  const [otpStep, setOtpStep] = useState<{ email: string; password: string; devCode?: string } | null>(null);
+  const [otp, setOtp] = useState("");
   const {
     register,
     handleSubmit,
@@ -29,10 +31,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(values),
       });
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError((await res.json()).error ?? "Could not create account");
+        setError(data.error ?? "Could not create account");
         return;
       }
+      setOtpStep({ email: values.email, password: values.password, devCode: data.devCode });
+      return;
     }
     const result = await signIn("credentials", {
       email: values.email,
@@ -49,6 +54,36 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   const field =
     "w-full rounded-lg border border-white/15 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+
+  async function verifyOtp(e: React.FormEvent) {
+    e.preventDefault(); setError(null);
+    if (!otpStep) return;
+    const res = await fetch("/api/auth/otp/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: otpStep.email, code: otp }) });
+    if (!res.ok) { setError((await res.json().catch(() => ({}))).error ?? "Wrong code"); return; }
+    const result = await signIn("credentials", { email: otpStep.email, password: otpStep.password, redirect: false });
+    if (result?.error) { setError("Verified ✓ Now sign in."); setOtpStep(null); return; }
+    router.push("/dashboard"); router.refresh();
+  }
+  async function resendOtp() {
+    if (!otpStep) return;
+    const res = await fetch("/api/auth/otp/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: otpStep.email }) });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) setError(data.error ?? "Could not resend"); else { setError(null); setOtpStep({ ...otpStep, devCode: data.devCode }); }
+  }
+
+  if (otpStep) return (
+    <form onSubmit={verifyOtp} className="space-y-4 text-center">
+      <div className="animate-floaty text-5xl">📧</div>
+      <h2 className="text-xl font-extrabold">Check your email</h2>
+      <p className="text-sm text-slate-300">We sent a 6-digit code to <b>{otpStep.email}</b>. Enter it to verify your account.</p>
+      {otpStep.devCode && <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-sm text-amber-200">Dev mode (no email service yet): your code is <b className="text-lg tracking-widest">{otpStep.devCode}</b></p>}
+      <input value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))} inputMode="numeric" autoComplete="one-time-code"
+        placeholder="••••••" className="w-full rounded-2xl border border-white/15 bg-black/30 px-4 py-4 text-center text-3xl font-extrabold tracking-[0.5em]" />
+      {error && <p className="rounded-lg bg-red-500/15 px-3 py-2 text-sm text-red-300">{error}</p>}
+      <button disabled={otp.length !== 6} className="w-full rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-600 px-4 py-3 font-bold text-white shadow-lg disabled:opacity-50 active:scale-95">Verify & continue 🚀</button>
+      <button type="button" onClick={resendOtp} className="text-sm font-semibold text-emerald-300">Resend code</button>
+    </form>
+  );
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { registerSchema } from "@/lib/validation";
 import { errorResponse, } from "@/server/api";
 import { HttpError } from "@/server/workspaces";
+import { sendOtp } from "@/server/otp";
 
 export async function POST(request: Request) {
   try {
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
       },
       select: { id: true, email: true, name: true },
     });
-    return NextResponse.json({ user }, { status: 201 });
+    const otp = await sendOtp(user.email).catch(() => ({ sent: false, devCode: undefined }));
+    return NextResponse.json({ user, otpSent: otp.sent, devCode: otp.devCode }, { status: 201 });
   } catch (error) {
     return errorResponse(error);
   }
