@@ -267,3 +267,116 @@ def db_create_dues(body: CreateDuesIn, x_internal_token: str | None = Header(def
     _check_token(x_internal_token)
     return _write(_db.create_dues_for_all_members, body.user_id, body.workspace_id,
                   body.period_label, body.amount_paise)
+
+
+# --- Core writes (expenses, approvals, payments, finance) -------------------
+from . import core_db as _core
+
+
+def _write_core(fn, *args):
+    try:
+        result = fn(*args)
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if isinstance(result, dict) and "allocations" in result:
+        return {"allocations": [
+            {**_db.jsonable({k: v for k, v in a.items() if k != "payment"}),
+             "payment": _db.jsonable(a["payment"])}
+            for a in result["allocations"]]}
+    return _db.jsonable(result)
+
+
+class CreateExpenseIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    client_id: str
+    merchant: str | None = None
+    description: str
+    category_id: str | None = None
+    journey_from: str | None = None
+    journey_to: str | None = None
+    distance_meters: int | None = None
+    expense_date: str
+    currency: str = "INR"
+    claimed_amount_paise: int
+    receipt_ids: list[str] = []
+
+
+@app.post("/db/create-expense")
+def db_create_expense(body: CreateExpenseIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write_core(_core.create_expense, body.user_id, body.model_dump())
+
+
+class DecideExpenseIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    expense_id: str
+    approved_amount_paise: int
+    expected_version: int
+    note: str | None = None
+
+
+@app.post("/db/decide-expense")
+def db_decide_expense(body: DecideExpenseIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write_core(_core.decide_expense, body.user_id, body.workspace_id,
+                       body.expense_id, body.approved_amount_paise,
+                       body.expected_version, body.note)
+
+
+class AllocationIn(BaseModel):
+    source: str
+    payer_user_id: str | None = None
+    method: str
+    amount_paise: int
+    reference: str | None = None
+
+
+class RecordPaymentsIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    expense_id: str
+    allocations: list[AllocationIn]
+
+
+@app.post("/db/record-payments")
+def db_record_payments(body: RecordPaymentsIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write_core(_core.record_payments, body.user_id, body.workspace_id,
+                       body.expense_id, [a.model_dump() for a in body.allocations])
+
+
+class PayReimbursementIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    reimbursement_id: str
+    amount_paise: int
+    method: str
+    reference: str | None = None
+
+
+@app.post("/db/pay-reimbursement")
+def db_pay_reimbursement(body: PayReimbursementIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write_core(_core.pay_reimbursement, body.user_id, body.workspace_id,
+                       body.reimbursement_id, body.amount_paise, body.method, body.reference)
+
+
+class CreateAdvanceIn(BaseModel):
+    user_id: str
+    workspace_id: str
+    received_by_id: str
+    amount_paise: int
+    purpose: str
+
+
+@app.post("/db/create-cash-advance")
+def db_create_advance(body: CreateAdvanceIn, x_internal_token: str | None = Header(default=None)) -> dict:
+    _check_token(x_internal_token)
+    return _write_core(_core.create_cash_advance, body.user_id, body.workspace_id,
+                       body.received_by_id, body.amount_paise, body.purpose)

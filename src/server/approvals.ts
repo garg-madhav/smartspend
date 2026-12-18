@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { approvalStatus, validateAllocations } from "@/lib/payments";
 import { HttpError, requireWorkspaceMember } from "./workspaces";
+import { pythonPost } from "./python-api";
 
 async function getExpenseOr404(workspaceId: string, expenseId: string) {
   const expense = await db.expense.findFirst({ where: { id: expenseId, workspaceId } });
@@ -70,6 +71,14 @@ export async function decideExpense(
     throw new HttpError(400, "Approved amount cannot exceed the claimed amount");
   }
 
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/decide-expense", {
+    user_id: actorId, workspace_id: workspaceId, expense_id: expenseId,
+    approved_amount_paise: input.approvedAmountPaise,
+    expected_version: input.expectedVersion, note: input.note ?? null,
+  });
+  if (writtenByPython) {
+    return db.expense.findUniqueOrThrow({ where: { id: expenseId } });
+  }
   const status = approvalStatus(expense.claimedAmountPaise, input.approvedAmountPaise);
 
   return db.$transaction(async (tx) => {
@@ -157,6 +166,19 @@ export async function recordExpensePayments(
     newAllocationPaise: allocations.map((a) => a.amountPaise),
   });
   if (!check.ok) throw new HttpError(400, check.error);
+  const writtenByPython = await pythonPost<{ allocations: unknown[] }>("/db/record-payments", {
+    user_id: actorId, workspace_id: workspaceId, expense_id: expenseId,
+    allocations: allocations.map((a) => ({
+      source: a.source, payer_user_id: a.payerUserId ?? null, method: a.method,
+      amount_paise: a.amountPaise, reference: a.reference ?? null,
+    })),
+  });
+  if (writtenByPython) {
+    return db.paymentAllocation.findMany({
+      where: { workspaceId, expenseId }, include: { payment: true },
+      orderBy: { createdAt: "desc" }, take: allocations.length,
+    });
+  }
 
   return db.$transaction(async (tx) => {
     const created = [];

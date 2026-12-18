@@ -5,6 +5,7 @@ import {
   reimbursementStatus,
 } from "@/lib/reimbursements";
 import { HttpError, requireWorkspaceMember } from "./workspaces";
+import { pythonPost } from "./python-api";
 
 /**
  * Create/update reimbursement records for an approved expense from its
@@ -107,6 +108,11 @@ export async function payReimbursement(
     throw new HttpError(400, "Payment exceeds the remaining reimbursement amount");
   }
 
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/pay-reimbursement", {
+    user_id: actorId, workspace_id: workspaceId, reimbursement_id: reimbursementId,
+    amount_paise: input.amountPaise, method: input.method, reference: input.reference ?? null,
+  });
+  if (writtenByPython) return writtenByPython as never;
   return db.$transaction(async (tx) => {
     const payment = await tx.reimbursementPayment.create({
       data: {
@@ -150,6 +156,11 @@ export async function createCashAdvance(
   });
   if (!receiver) throw new HttpError(400, "Receiver is not a member of this workspace");
 
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/create-cash-advance", {
+    user_id: actorId, workspace_id: workspaceId, received_by_id: input.receivedById,
+    amount_paise: input.amountPaise, purpose: input.purpose,
+  });
+  if (writtenByPython) return writtenByPython as never;
   const advance = await db.cashAdvance.create({
     data: {
       workspaceId,

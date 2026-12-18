@@ -25,8 +25,9 @@ So the split is:
    same PostgreSQL): create event, sponsorship receipt, create dues,
    due payment, settle split. Python re-checks membership + finance role
    on every write; optional `PYTHON_API_TOKEN` internal header.
-3. Next: remaining writes (expenses, approvals, reimbursements,
-   accounting) behind Python the same way.
+3. ✅ Core writes in Python (`backend/app/core_db.py`): create expense
+   (idempotent), decide/approve with optimistic locking, record payment
+   allocations, pay reimbursement, create cash advance.
 4. Deploy Python on Render/Railway/Fly (Vercel is for the frontend);
    set `PYTHON_API_URL`, `PYTHON_API_TOKEN` and `DATABASE_URL`.
 

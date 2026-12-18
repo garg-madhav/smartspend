@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import type { CreateExpenseInput } from "@/lib/validation";
 import { HttpError, requireWorkspaceMember } from "./workspaces";
+import { pythonPost } from "./python-api";
 import { signedDownloadUrl, signedUploadUrl } from "./storage";
 import { extractReceipt } from "./extract-receipt";
 import { estimateFarePaise } from "@/lib/verification";
@@ -104,6 +105,20 @@ export async function receiptDownloadUrl(userId: string, workspaceId: string, re
  */
 export async function createExpense(userId: string, input: CreateExpenseInput) {
   await requireWorkspaceMember(userId, input.workspaceId, "expense:create");
+  const writtenByPython = await pythonPost<Record<string, unknown>>("/db/create-expense", {
+    user_id: userId, workspace_id: input.workspaceId, client_id: input.clientId,
+    merchant: input.merchant ?? null, description: input.description,
+    category_id: input.categoryId ?? null, journey_from: input.journeyFrom ?? null,
+    journey_to: input.journeyTo ?? null, distance_meters: input.distanceMeters ?? null,
+    expense_date: input.expenseDate.toISOString(), currency: input.currency,
+    claimed_amount_paise: input.claimedAmountPaise, receipt_ids: input.receiptIds,
+  });
+  if (writtenByPython) {
+    return db.expense.findUniqueOrThrow({
+      where: { id: String(writtenByPython.id) },
+      include: { category: true, receipts: true },
+    });
+  }
 
   const existing = await db.expense.findUnique({
     where: { workspaceId_clientId: { workspaceId: input.workspaceId, clientId: input.clientId } },
