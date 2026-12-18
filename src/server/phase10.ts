@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { equalShares, isOverPolicyLimit, nextRunDate, settleUpBalances } from "@/lib/phase10";
 import { HttpError, requireWorkspaceMember } from "./workspaces";
+import { pythonPost } from "./python-api";
 
 /**
  * Split an expense equally among chosen members ("who owes whom").
@@ -79,9 +80,15 @@ export async function settleUpSummary(userId: string, workspaceId: string) {
     where: { workspaceId, status: "OPEN" },
     include: { expense: { select: { submittedById: true } } },
   });
-  const balances = settleUpBalances(
-    splits.map((s) => ({ payerId: s.expense.submittedById, userId: s.userId, sharePaise: s.sharePaise, status: s.status })),
+  const rows = splits.map((s) => ({ payerId: s.expense.submittedById, userId: s.userId, sharePaise: s.sharePaise, status: s.status }));
+  // Python backend is the source of truth when configured.
+  const fromPython = await pythonPost<{ balances: { user_id: string; owed_to_them_paise: number; they_owe_paise: number; net_paise: number }[] }>(
+    "/splits/settle-up",
+    { splits: rows.map((r) => ({ payer_id: r.payerId, user_id: r.userId, share_paise: r.sharePaise, status: r.status })) },
   );
+  const balances = fromPython
+    ? fromPython.balances.map((b) => ({ userId: b.user_id, owedToThemPaise: b.owed_to_them_paise, theyOwePaise: b.they_owe_paise, netPaise: b.net_paise }))
+    : settleUpBalances(rows);
   const users = await db.user.findMany({
     where: { id: { in: balances.map((b) => b.userId) } },
     select: { id: true, name: true, email: true },

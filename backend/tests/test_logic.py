@@ -1,0 +1,70 @@
+import sys
+from datetime import date
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from app import logic
+
+
+def test_money_is_integer_paise():
+    assert logic.rupees_to_paise("250.50") == 25050
+    assert logic.rupees_to_paise("₹1,250") == 125000
+    assert logic.format_inr(125050) == "₹1,250.50"
+
+
+def test_reimbursement_capped_by_approval():
+    # Claim ₹200, paid ₹200, approved ₹150 -> owed ₹150, never ₹200.
+    assert logic.reimbursement_due_paise(15000, 20000) == 15000
+    assert logic.reimbursement_due_paise(15000, 20000, 10000) == 5000
+
+
+def test_approval_status_and_allocations():
+    assert logic.approval_status(20000, 15000) == "PARTIALLY_APPROVED"
+    assert logic.approval_status(20000, 20000) == "APPROVED"
+    assert logic.allocations_valid(20000, [12000, 8000])
+    assert not logic.allocations_valid(20000, [12000, 9000])
+
+
+def test_cash_verification():
+    assert logic.estimate_fare_paise(8000) == 15000
+    flags = logic.verification_flags(claimed=20000, estimated_fare=15000,
+                                     has_evidence=False, journey_missing=False)
+    assert "OVER_FARE_ESTIMATE" in flags
+
+
+def test_journal_must_balance():
+    assert logic.journal_balanced([{"debit_paise": 10000}, {"credit_paise": 10000}])
+    assert not logic.journal_balanced([{"debit_paise": 10000}, {"credit_paise": 9000}])
+
+
+def test_splits_and_settle_up():
+    assert logic.equal_shares(100000, 3) == [33334, 33333, 33333]
+    balances = logic.settle_up_balances([
+        {"payer_id": "arjun", "user_id": "madhav", "share_paise": 62500, "status": "OPEN"},
+        {"payer_id": "arjun", "user_id": "arjun", "share_paise": 62500, "status": "SETTLED"},
+    ])
+    assert balances[0] == {"user_id": "arjun", "owed_to_them_paise": 62500,
+                           "they_owe_paise": 0, "net_paise": 62500}
+    assert balances[1]["net_paise"] == -62500
+
+
+def test_recurring_next_run():
+    assert logic.next_run_date(date(2026, 12, 18), "MONTHLY") == date(2027, 1, 18)
+    assert logic.next_run_date(date(2026, 1, 31), "MONTHLY") == date(2026, 2, 28)
+
+
+def test_college_summaries():
+    summary = logic.event_summary(
+        10000000,
+        [{"status": "APPROVED", "claimed_amount_paise": 3000000, "approved_amount_paise": 2800000}],
+        [{"promised_paise": 5000000, "received_paise": 3000000}],
+    )
+    assert summary["net_paise"] == 200000
+    assert logic.sponsorship_status(5000000, 3000000) == "PARTIALLY_RECEIVED"
+    dues = logic.dues_summary([
+        {"amount_paise": 50000, "paid_paise": 50000, "status": "PAID"},
+        {"amount_paise": 50000, "paid_paise": 0, "status": "PENDING"},
+    ])
+    assert dues == {"total_due_paise": 100000, "collected_paise": 50000,
+                    "pending_members": 1, "paid_members": 1}

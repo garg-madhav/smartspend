@@ -1,0 +1,10 @@
+[
+  "tests/test_logic.py::test_approval_status_and_allocations",
+  "tests/test_logic.py::test_cash_verification",
+  "tests/test_logic.py::test_college_summaries",
+  "tests/test_logic.py::test_journal_must_balance",
+  "tests/test_logic.py::test_money_is_integer_paise",
+  "tests/test_logic.py::test_recurring_next_run",
+  "tests/test_logic.py::test_reimbursement_capped_by_approval",
+  "tests/test_logic.py::test_splits_and_settle_up"
+]
