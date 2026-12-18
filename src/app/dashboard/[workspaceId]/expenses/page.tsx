@@ -4,6 +4,7 @@ import { auth } from "@/server/auth";
 import { formatINR } from "@/lib/money";
 import { HttpError } from "@/server/workspaces";
 import { listExpenses } from "@/server/expenses";
+import { OfflineQueue } from "@/components/offline-queue";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export default async function ExpensesPage({
         </Link>
       </div>
 
+      <OfflineQueue workspaceId={workspaceId} />
       <div className="mt-6 space-y-3">
         {expenses.length === 0 && (
           <p className="rounded-xl bg-white p-4 text-slate-600">No expenses yet.</p>

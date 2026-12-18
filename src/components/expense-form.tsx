@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
+import { saveQueuedExpense } from "@/lib/offline-db";
+import { syncQueuedExpenses } from "@/lib/offline-sync";
 
 type Category = { id: string; name: string };
 
@@ -23,11 +25,17 @@ export function ExpenseForm({
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
   const [categoryId, setCategoryId] = useState("");
   const [receiptIds, setReceiptIds] = useState<string[]>([]);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function uploadReceipt(file: File) {
+    setReceiptFile(file);
+    if (!navigator.onLine) {
+      setNotice("You're offline — the receipt photo will be stored on this device and uploaded when you reconnect.");
+      return;
+    }
     setError(null);
     setNotice("Uploading receipt…");
     const presign = await fetch(`/api/workspaces/${workspaceId}/receipts/presign`, {
@@ -86,6 +94,30 @@ export function ExpenseForm({
     } catch {
       return setError("Enter a valid amount, e.g. 250 or 250.50");
     }
+    const clientId = crypto.randomUUID();
+    if (!navigator.onLine) {
+      await saveQueuedExpense({
+        clientId,
+        workspaceId,
+        payload: {
+          merchant: merchant || undefined,
+          description,
+          categoryId: categoryId || undefined,
+          claimedAmountPaise,
+          expenseDate: date,
+          receiptIds,
+        },
+        receiptBlob: receiptIds.length === 0 ? receiptFile ?? undefined : undefined,
+        receiptFileName: receiptFile?.name,
+        receiptMimeType: receiptFile?.type,
+        status: "QUEUED",
+        attempts: 0,
+        createdAt: Date.now(),
+      });
+      router.push(`/dashboard/${workspaceId}/expenses`);
+      router.refresh();
+      return;
+    }
     setBusy(true);
     const res = await fetch(`/api/workspaces/${workspaceId}/expenses`, {
       method: "POST",
@@ -96,7 +128,7 @@ export function ExpenseForm({
         categoryId: categoryId || undefined,
         claimedAmountPaise,
         expenseDate: date,
-        clientId: crypto.randomUUID(),
+        clientId,
         receiptIds,
       }),
     });
