@@ -5,6 +5,7 @@ import { formatINR } from "@/lib/money";
 import { HttpError } from "@/server/workspaces";
 import { listExpenses } from "@/server/expenses";
 import { OfflineQueue } from "@/components/offline-queue";
+import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
 
@@ -43,7 +44,7 @@ export default async function ExpensesPage({
           <p className="rounded-xl bg-white p-4 text-slate-600">No expenses yet.</p>
         )}
         {expenses.map((e) => (
-          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow">
             <div className="flex items-center justify-between">
               <span className="font-medium">{e.merchant ?? e.description}</span>
               <span className="font-semibold">{formatINR(e.claimedAmountPaise)}</span>
@@ -54,10 +55,13 @@ export default async function ExpensesPage({
               {e.submittedBy.name ?? e.submittedBy.email}
               {e.receipts.length > 0 && ` · ${e.receipts.length} receipt(s)`}
             </p>
-            <span className="mt-2 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-800">
-              {e.status.replaceAll("_", " ")}
-              {e.approvedAmountPaise != null &&
-                ` · approved ${formatINR(e.approvedAmountPaise)}`}
+            <span className="mt-2 flex items-center gap-2">
+              <StatusBadge status={e.status} />
+              {e.approvedAmountPaise != null && (
+                <span className="text-xs text-slate-500">
+                  approved {formatINR(e.approvedAmountPaise)}
+                </span>
+              )}
             </span>
           </Link>
         ))}

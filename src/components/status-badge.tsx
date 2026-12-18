@@ -1,0 +1,25 @@
+const STYLES: Record<string, string> = {
+  PENDING: "bg-amber-100 text-amber-800",
+  APPROVED: "bg-emerald-100 text-emerald-800",
+  PARTIALLY_APPROVED: "bg-teal-100 text-teal-800",
+  REJECTED: "bg-red-100 text-red-800",
+  PAID: "bg-emerald-100 text-emerald-800",
+  PARTIALLY_PAID: "bg-teal-100 text-teal-800",
+  OPEN: "bg-amber-100 text-amber-800",
+  SETTLED: "bg-emerald-100 text-emerald-800",
+  MATCHED: "bg-emerald-100 text-emerald-800",
+  UNMATCHED: "bg-amber-100 text-amber-800",
+  IGNORED: "bg-slate-200 text-slate-600",
+};
+
+export function StatusBadge({ status }: { status: string }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+        STYLES[status] ?? "bg-slate-100 text-slate-700"
+      }`}
+    >
+      {status.replaceAll("_", " ")}
+    </span>
+  );
+}

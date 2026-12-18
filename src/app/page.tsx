@@ -12,14 +12,14 @@ import {
 import { ExpenseDemo } from "@/components/expense-demo";
 
 const features = [
-  { icon: Users, title: "Workspaces & roles", text: "Owner, Admin, Finance Manager, Approver, Member and Viewer — with strict isolation between workspaces.", status: "Phase 1" },
-  { icon: Camera, title: "AI receipt extraction", text: "Merchant, date, tax and total extracted from a photo. You can always correct it — AI never approves an expense.", status: "Phase 2" },
-  { icon: ReceiptText, title: "Approvals & reimbursements", text: "Claimed, approved and reimbursed amounts stay separate. Partial reimbursements and mixed payments supported.", status: "Phases 3–4" },
-  { icon: Banknote, title: "Cash advances & settlement", text: "₹5,000 given for an event? Track who gave it, what was spent, and confirm the cash actually returned.", status: "Phase 4" },
-  { icon: Landmark, title: "Accounts & double-entry ledger", text: "Cash, bank, wallet and card accounts. Posted journal entries balance and stay immutable; fixes use reversals.", status: "Phase 5" },
-  { icon: WifiOff, title: "Offline-first submission", text: "Save expenses and photos locally with no internet, then sync safely with idempotency keys — no duplicates.", status: "Phase 6" },
-  { icon: ShieldCheck, title: "Cash misuse prevention", text: "Journey details, vendor QR/OTP confirmation, witness confirmation, fare estimates and pattern detection.", status: "Phase 7" },
-  { icon: BookOpenCheck, title: "Budgets & reconciliation", text: "Import bank statements, reconcile transactions, and generate reports and dashboards.", status: "Phases 8–9" },
+  { icon: Users, title: "Workspaces & roles", text: "Owner, Admin, Finance Manager, Approver, Member and Viewer — with strict isolation between workspaces.", status: "Live" },
+  { icon: Camera, title: "AI receipt extraction", text: "Merchant, date, tax and total extracted from a photo. You can always correct it — AI never approves an expense.", status: "Live" },
+  { icon: ReceiptText, title: "Approvals & reimbursements", text: "Claimed, approved and reimbursed amounts stay separate. Partial reimbursements and mixed payments supported.", status: "Live" },
+  { icon: Banknote, title: "Cash advances & settlement", text: "₹5,000 given for an event? Track who gave it, what was spent, and confirm the cash actually returned.", status: "Live" },
+  { icon: Landmark, title: "Accounts & double-entry ledger", text: "Cash, bank, wallet and card accounts. Posted journal entries balance and stay immutable; fixes use reversals.", status: "Live" },
+  { icon: WifiOff, title: "Offline-first submission", text: "Save expenses and photos locally with no internet, then sync safely with idempotency keys — no duplicates.", status: "Live" },
+  { icon: ShieldCheck, title: "Cash misuse prevention", text: "Journey details, vendor QR/OTP confirmation, witness confirmation, fare estimates and pattern detection.", status: "Live" },
+  { icon: BookOpenCheck, title: "Budgets & reconciliation", text: "Import bank statements, reconcile transactions, and generate reports and dashboards.", status: "Live" },
 ];
 
 export default function Home() {
@@ -68,8 +68,8 @@ export default function Home() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 pb-20">
-        <h2 className="text-2xl font-bold">What SmartSpend will do</h2>
-        <p className="mt-1 text-slate-600">Built in phases. Status labels show what is planned, not yet implemented.</p>
+        <h2 className="text-2xl font-bold">Everything your team money needs</h2>
+        <p className="mt-1 text-slate-600">One place for expenses, approvals, reimbursements, cash advances, budgets and proper books.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
             <article key={f.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">

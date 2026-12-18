@@ -1,0 +1,86 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  BarChart3,
+  Building2,
+  Landmark,
+  LayoutDashboard,
+  PiggyBank,
+  ReceiptIndianRupee,
+  Scale,
+  Wallet,
+} from "lucide-react";
+
+const NAV = [
+  { label: "Overview", path: "", icon: LayoutDashboard },
+  { label: "Expenses", path: "/expenses", icon: ReceiptIndianRupee },
+  { label: "Finance", path: "/finance", icon: Wallet },
+  { label: "Accounts & ledger", path: "/accounts", icon: Scale },
+  { label: "Budgets", path: "/budgets", icon: PiggyBank },
+  { label: "Bank reconciliation", path: "/bank", icon: Landmark },
+  { label: "Reports", path: "/reports", icon: BarChart3 },
+];
+
+export function AppShell({
+  workspaceId,
+  workspaceName,
+  userName,
+  children,
+}: {
+  workspaceId: string;
+  workspaceName: string;
+  userName: string;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const base = `/dashboard/${workspaceId}`;
+
+  return (
+    <div className="min-h-screen lg:flex">
+      <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0">
+        <div className="flex items-center gap-3 px-5 py-5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 font-bold text-white">
+            ₹
+          </span>
+          <div>
+            <p className="font-bold leading-tight">SmartSpend</p>
+            <p className="flex items-center gap-1 text-xs text-slate-400">
+              <Building2 className="h-3 w-3" /> {workspaceName}
+            </p>
+          </div>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-3 pb-4 lg:flex-col lg:overflow-visible">
+          {NAV.map((item) => {
+            const href = base + item.path;
+            const active =
+              item.path === "" ? pathname === base : pathname.startsWith(href);
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={href}
+                className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  active
+                    ? "bg-emerald-500/15 text-emerald-300"
+                    : "text-slate-300 hover:bg-white/5 hover:text-white"
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="mt-auto hidden px-5 py-4 lg:block">
+          <Link href="/dashboard" className="text-xs text-slate-400 hover:text-white">
+            ← All workspaces
+          </Link>
+          <p className="mt-2 truncate text-sm font-medium">{userName}</p>
+        </div>
+      </aside>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}
