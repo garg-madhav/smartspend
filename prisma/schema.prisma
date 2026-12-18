@@ -42,6 +42,7 @@ model User {
   memberships    WorkspaceMember[]
   ownedWorkspaces Workspace[]     @relation("WorkspaceOwner")
   submittedExpenses Expense[]    @relation("ExpenseSubmitter")
+  uploadedReceipts Receipt[]    @relation("ReceiptUploader")
   auditLogs      AuditLog[]
 }
 
@@ -59,6 +60,8 @@ model Workspace {
   invitations WorkspaceInvitation[]
   settings    WorkspaceSettings?
   expenses    Expense[]
+  categories  Category[]
+  receipts    Receipt[]
   auditLogs   AuditLog[]
 
   @@index([ownerId])
@@ -112,6 +115,7 @@ model Expense {
   clientId      String // client-generated UUID for offline sync idempotency
   merchant      String?
   description   String
+  categoryId    String?
   expenseDate   DateTime
   currency      String        @default("INR")
   claimedAmountPaise  Int
@@ -123,6 +127,8 @@ model Expense {
 
   workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   submittedBy User      @relation("ExpenseSubmitter", fields: [submittedById], references: [id])
+  category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  receipts    Receipt[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -144,4 +150,56 @@ model AuditLog {
 
   @@index([workspaceId, createdAt])
   @@index([entityType, entityId])
+}
+
+enum ReceiptStatus {
+  PENDING_UPLOAD
+  UPLOADED
+}
+
+enum ExtractionStatus {
+  NOT_STARTED
+  SUCCEEDED
+  FAILED
+  SKIPPED // no AI key configured — manual entry
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  expenses  Expense[]
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId])
+}
+
+// A receipt is evidence, not proof of payment and never an approval.
+// Files live in private S3-compatible storage; access is via short-lived signed URLs.
+model Receipt {
+  id               String           @id @default(cuid())
+  workspaceId      String
+  uploadedById     String
+  expenseId        String?
+  storageKey       String           @unique
+  fileName         String
+  mimeType         String
+  sizeBytes        Int
+  status           ReceiptStatus    @default(PENDING_UPLOAD)
+  extractionStatus ExtractionStatus @default(NOT_STARTED)
+  // AI-extracted fields (merchant/date/subtotal/tax/total/currency/category
+  // suggestion) as JSON. The user can always correct them on the expense.
+  extractedData    Json?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  uploadedBy User      @relation("ReceiptUploader", fields: [uploadedById], references: [id])
+  expense    Expense?  @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, expenseId])
+  @@index([workspaceId, uploadedById])
 }

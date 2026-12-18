@@ -18,6 +18,17 @@ export const createExpenseSchema = z.object({
   expenseDate: z.coerce.date(),
   // Client-generated UUID: makes offline sync + retries idempotent.
   clientId: z.string().uuid(),
+  receiptIds: z.array(z.string().cuid()).max(10).default([]),
+});
+
+export const presignReceiptSchema = z.object({
+  fileName: z.string().trim().min(1).max(200),
+  mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "application/pdf"]),
+  sizeBytes: z.number().int().positive().max(10 * 1024 * 1024), // 10 MB
+});
+
+export const createCategorySchema = z.object({
+  name: z.string().trim().min(2).max(60),
 });
 
 export type CreateExpenseInput = z.infer<typeof createExpenseSchema>;

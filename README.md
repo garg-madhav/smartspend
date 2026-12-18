@@ -17,7 +17,7 @@ ledger, reports).
 | Role/permission model, Zod validation schemas | ✅ Implemented (library level) |
 | Prisma schema: users, workspaces, members, invitations, settings, expenses, audit log | ✅ Designed (Phase 1) |
 | Auth (Auth.js email/password), workspaces, invitations, role checks | ✅ Implemented (needs PostgreSQL to run; see docs/phase-1.md) |
-| Receipt upload + AI extraction | 📋 Planned (Phase 2) |
+| Expenses, categories, receipt upload (private S3) + AI extraction | ✅ Implemented (needs PostgreSQL + S3 env; AI optional — see docs/phase-2.md) |
 | Approvals, payment allocations | 📋 Planned (Phase 3) |
 | Reimbursements, cash advances | 📋 Planned (Phase 4) |
 | Financial accounts, double-entry accounting | 📋 Planned (Phase 5) |

@@ -37,6 +37,15 @@ export default async function WorkspacePage({
         Your role: {membership.role.replaceAll("_", " ")} · Currency: {membership.workspace.currency}
       </p>
 
+      <p className="mt-4">
+        <a
+          href={`/dashboard/${workspaceId}/expenses`}
+          className="rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white"
+        >
+          View expenses
+        </a>
+      </p>
+
       <h2 className="mt-8 font-semibold">Members</h2>
       <ul className="mt-3 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
         {members.map((m) => (

@@ -56,6 +56,11 @@ export async function createWorkspace(userId: string, name: string, currency = "
       data: { workspaceId: workspace.id, userId, role: "OWNER" },
     });
     await tx.workspaceSettings.create({ data: { workspaceId: workspace.id } });
+    await tx.category.createMany({
+      data: ["Travel", "Food", "Equipment", "Software", "Venue", "Printing", "Other"].map(
+        (name) => ({ workspaceId: workspace.id, name }),
+      ),
+    });
     await tx.auditLog.create({
       data: {
         workspaceId: workspace.id,
