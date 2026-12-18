@@ -41,7 +41,7 @@ export default async function ExpensesPage({
           <p className="rounded-xl bg-white p-4 text-slate-600">No expenses yet.</p>
         )}
         {expenses.map((e) => (
-          <article key={e.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex items-center justify-between">
               <span className="font-medium">{e.merchant ?? e.description}</span>
               <span className="font-semibold">{formatINR(e.claimedAmountPaise)}</span>
@@ -57,7 +57,7 @@ export default async function ExpensesPage({
               {e.approvedAmountPaise != null &&
                 ` · approved ${formatINR(e.approvedAmountPaise)}`}
             </span>
-          </article>
+          </Link>
         ))}
       </div>
     </main>

@@ -18,7 +18,7 @@ ledger, reports).
 | Prisma schema: users, workspaces, members, invitations, settings, expenses, audit log | ✅ Designed (Phase 1) |
 | Auth (Auth.js email/password), workspaces, invitations, role checks | ✅ Implemented (needs PostgreSQL to run; see docs/phase-1.md) |
 | Expenses, categories, receipt upload (private S3) + AI extraction | ✅ Implemented (needs PostgreSQL + S3 env; AI optional — see docs/phase-2.md) |
-| Approvals, payment allocations | 📋 Planned (Phase 3) |
+| Approvals (claimed vs approved), payment allocations, comments | ✅ Implemented (see docs/phase-3.md) |
 | Reimbursements, cash advances | 📋 Planned (Phase 4) |
 | Financial accounts, double-entry accounting | 📋 Planned (Phase 5) |
 | Offline-first sync | 📋 Planned (Phase 6) |

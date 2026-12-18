@@ -43,6 +43,10 @@ model User {
   ownedWorkspaces Workspace[]     @relation("WorkspaceOwner")
   submittedExpenses Expense[]    @relation("ExpenseSubmitter")
   uploadedReceipts Receipt[]    @relation("ReceiptUploader")
+  approvalActions  ExpenseApprovalHistory[] @relation("ApprovalActor")
+  comments         ExpenseComment[] @relation("CommentAuthor")
+  paymentsMade     Payment[] @relation("PaymentPayer")
+  paymentsCreated  Payment[] @relation("PaymentCreator")
   auditLogs      AuditLog[]
 }
 
@@ -129,6 +133,9 @@ model Expense {
   submittedBy User      @relation("ExpenseSubmitter", fields: [submittedById], references: [id])
   category    Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   receipts    Receipt[]
+  approvalHistory ExpenseApprovalHistory[]
+  comments    ExpenseComment[]
+  allocations PaymentAllocation[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -202,4 +209,91 @@ model Receipt {
 
   @@index([workspaceId, expenseId])
   @@index([workspaceId, uploadedById])
+}
+
+enum ApprovalAction {
+  APPROVED
+  PARTIALLY_APPROVED
+  REJECTED
+}
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  OTHER
+}
+
+enum FundingSource {
+  PERSONAL // a member paid from their own money -> may be owed reimbursement
+  WORKSPACE // paid directly from workspace funds -> no reimbursement owed
+}
+
+// Approval history is append-only: who decided, what amount, why.
+model ExpenseApprovalHistory {
+  id                  String         @id @default(cuid())
+  workspaceId         String
+  expenseId           String
+  actorId             String
+  action              ApprovalAction
+  approvedAmountPaise Int?
+  note                String?
+  createdAt           DateTime       @default(now())
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  actor   User    @relation("ApprovalActor", fields: [actorId], references: [id])
+
+  @@index([workspaceId, expenseId, createdAt])
+}
+
+model ExpenseComment {
+  id          String   @id @default(cuid())
+  workspaceId String
+  expenseId   String
+  authorId    String
+  body        String
+  createdAt   DateTime @default(now())
+
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  author  User    @relation("CommentAuthor", fields: [authorId], references: [id])
+
+  @@index([workspaceId, expenseId, createdAt])
+}
+
+// Payment = an actual money-movement event (one method, one payer/source).
+model Payment {
+  id           String        @id @default(cuid())
+  workspaceId  String
+  payerUserId  String? // set when source = PERSONAL
+  source       FundingSource
+  method       PaymentMethod
+  amountPaise  Int
+  reference    String? // UPI ref, txn id, etc.
+  paidAt       DateTime      @default(now())
+  createdById  String
+  createdAt    DateTime      @default(now())
+
+  payer       User?               @relation("PaymentPayer", fields: [payerUserId], references: [id])
+  createdBy   User                @relation("PaymentCreator", fields: [createdById], references: [id])
+  allocations PaymentAllocation[]
+
+  @@index([workspaceId, paidAt])
+}
+
+// Allocation = which payment covers which portion of which expense.
+// Mixed payments = several allocations on one expense.
+model PaymentAllocation {
+  id          String   @id @default(cuid())
+  workspaceId String
+  paymentId   String
+  expenseId   String
+  amountPaise Int
+  createdAt   DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  expense Expense @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, expenseId])
+  @@index([paymentId])
 }

@@ -53,6 +53,33 @@ export const acceptInvitationSchema = z.object({
   token: z.string().min(10),
 });
 
+export const approveExpenseSchema = z.object({
+  approvedAmountPaise: z.number().int().min(0),
+  note: z.string().trim().max(500).optional(),
+  // Optimistic locking: the version the approver saw. Prevents two approvers
+  // deciding the same pending expense at the same time.
+  expectedVersion: z.number().int().positive(),
+});
+
+export const recordPaymentsSchema = z.object({
+  allocations: z
+    .array(
+      z.object({
+        source: z.enum(["PERSONAL", "WORKSPACE"]),
+        payerUserId: z.string().cuid().optional(),
+        method: z.enum(["CASH", "UPI", "BANK_TRANSFER", "CARD", "OTHER"]),
+        amountPaise: z.number().int().positive(),
+        reference: z.string().trim().max(120).optional(),
+      }),
+    )
+    .min(1)
+    .max(20),
+});
+
+export const expenseCommentSchema = z.object({
+  body: z.string().trim().min(1).max(1000),
+});
+
 export const updateMemberRoleSchema = z.object({
   memberId: z.string().cuid(),
   role: z.enum(["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),
