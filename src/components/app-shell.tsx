@@ -39,9 +39,9 @@ export function AppShell({
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="border-b border-slate-200 bg-slate-950 text-slate-100 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0">
+      <aside className="border-b border-slate-200 bg-gradient-to-b from-slate-950 via-emerald-950 to-slate-950 text-slate-100 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-64 lg:shrink-0 lg:flex-col lg:border-b-0">
         <div className="flex items-center gap-3 px-5 py-5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 font-bold text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 font-bold text-white shadow-lg shadow-emerald-500/30">
             ₹
           </span>
           <div>
@@ -63,7 +63,7 @@ export function AppShell({
                 href={href}
                 className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
                   active
-                    ? "bg-emerald-500/15 text-emerald-300"
+                    ? "bg-gradient-to-r from-emerald-500/25 to-sky-500/15 text-emerald-200"
                     : "text-slate-300 hover:bg-white/5 hover:text-white"
                 }`}
               >

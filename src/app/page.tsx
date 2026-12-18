@@ -12,14 +12,14 @@ import {
 import { ExpenseDemo } from "@/components/expense-demo";
 
 const features = [
-  { icon: Users, title: "Workspaces & roles", text: "Owner, Admin, Finance Manager, Approver, Member and Viewer — with strict isolation between workspaces.", status: "Live" },
-  { icon: Camera, title: "AI receipt extraction", text: "Merchant, date, tax and total extracted from a photo. You can always correct it — AI never approves an expense.", status: "Live" },
-  { icon: ReceiptText, title: "Approvals & reimbursements", text: "Claimed, approved and reimbursed amounts stay separate. Partial reimbursements and mixed payments supported.", status: "Live" },
-  { icon: Banknote, title: "Cash advances & settlement", text: "₹5,000 given for an event? Track who gave it, what was spent, and confirm the cash actually returned.", status: "Live" },
-  { icon: Landmark, title: "Accounts & double-entry ledger", text: "Cash, bank, wallet and card accounts. Posted journal entries balance and stay immutable; fixes use reversals.", status: "Live" },
-  { icon: WifiOff, title: "Offline-first submission", text: "Save expenses and photos locally with no internet, then sync safely with idempotency keys — no duplicates.", status: "Live" },
-  { icon: ShieldCheck, title: "Cash misuse prevention", text: "Journey details, vendor QR/OTP confirmation, witness confirmation, fare estimates and pattern detection.", status: "Live" },
-  { icon: BookOpenCheck, title: "Budgets & reconciliation", text: "Import bank statements, reconcile transactions, and generate reports and dashboards.", status: "Live" },
+  { icon: Users, title: "Workspaces & roles", text: "Owner, Admin, Finance Manager, Approver, Member and Viewer — with strict isolation between workspaces.", status: "Live", color: "from-emerald-400 to-teal-600" },
+  { icon: Camera, title: "AI receipt extraction", text: "Merchant, date, tax and total extracted from a photo. You can always correct it — AI never approves an expense.", status: "Live", color: "from-sky-400 to-indigo-500" },
+  { icon: ReceiptText, title: "Approvals & reimbursements", text: "Claimed, approved and reimbursed amounts stay separate. Partial reimbursements and mixed payments supported.", status: "Live", color: "from-violet-400 to-purple-600" },
+  { icon: Banknote, title: "Cash advances & settlement", text: "₹5,000 given for an event? Track who gave it, what was spent, and confirm the cash actually returned.", status: "Live", color: "from-amber-400 to-orange-500" },
+  { icon: Landmark, title: "Accounts & double-entry ledger", text: "Cash, bank, wallet and card accounts. Posted journal entries balance and stay immutable; fixes use reversals.", status: "Live", color: "from-rose-400 to-red-500" },
+  { icon: WifiOff, title: "Offline-first submission", text: "Save expenses and photos locally with no internet, then sync safely with idempotency keys — no duplicates.", status: "Live", color: "from-cyan-400 to-sky-600" },
+  { icon: ShieldCheck, title: "Cash misuse prevention", text: "Journey details, vendor QR/OTP confirmation, witness confirmation, fare estimates and pattern detection.", status: "Live", color: "from-lime-400 to-emerald-600" },
+  { icon: BookOpenCheck, title: "Budgets & reconciliation", text: "Import bank statements, reconcile transactions, and generate reports and dashboards.", status: "Live", color: "from-fuchsia-400 to-pink-600" },
 ];
 
 export default function Home() {
@@ -27,12 +27,12 @@ export default function Home() {
     <main>
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
         <div className="flex items-center gap-2 font-bold">
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500 text-white">₹</span>
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 text-white shadow-lg shadow-emerald-500/30">₹</span>
           SmartSpend
         </div>
         <nav className="flex items-center gap-3 text-sm font-medium">
           <a href="/login" className="text-slate-700">Sign in</a>
-          <a href="/register" className="rounded-lg bg-emerald-600 px-3 py-1.5 text-white">
+          <a href="/register" className="rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 px-3 py-1.5 text-white shadow-md shadow-emerald-500/25">
             Create account
           </a>
         </nav>
@@ -43,7 +43,10 @@ export default function Home() {
           For clubs, teams, startups & small businesses
         </p>
         <h1 className="mt-3 max-w-3xl text-4xl font-bold leading-tight sm:text-5xl">
-          Team expenses and business finance, in one trustworthy place.
+          Team expenses and business finance,{" "}
+          <span className="bg-gradient-to-r from-emerald-600 via-teal-500 to-sky-600 bg-clip-text text-transparent">
+            in one trustworthy place.
+          </span>
         </h1>
         <p className="mt-4 max-w-2xl text-lg text-slate-600">
           Submit expenses with receipts, get them approved, track who paid and how,
@@ -52,7 +55,7 @@ export default function Home() {
         </p>
         <div className="mt-8 grid gap-6 lg:grid-cols-2">
           <ExpenseDemo />
-          <div className="rounded-2xl bg-slate-900 p-6 text-slate-100">
+          <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-emerald-950 to-sky-950 p-6 text-slate-100 shadow-xl">
             <h3 className="flex items-center gap-2 font-semibold">
               <Building2 className="h-5 w-5 text-emerald-400" /> Built on sound rules
             </h3>
@@ -72,11 +75,13 @@ export default function Home() {
         <p className="mt-1 text-slate-600">One place for expenses, approvals, reimbursements, cash advances, budgets and proper books.</p>
         <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {features.map((f) => (
-            <article key={f.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <f.icon className="h-6 w-6 text-emerald-600" />
+            <article key={f.title} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+              <span className={`inline-flex rounded-2xl bg-gradient-to-br p-2.5 text-white shadow-md ${f.color}`}>
+                <f.icon className="h-5 w-5" />
+              </span>
               <h3 className="mt-3 font-semibold">{f.title}</h3>
               <p className="mt-1 text-sm text-slate-600">{f.text}</p>
-              <span className="mt-3 inline-block rounded-full bg-slate-100 px-2 py-0.5 text-xs">{f.status}</span>
+              <span className="mt-3 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">{f.status}</span>
             </article>
           ))}
         </div>

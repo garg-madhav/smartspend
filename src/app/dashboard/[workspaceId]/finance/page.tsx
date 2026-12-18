@@ -1,4 +1,5 @@
 import { notFound, redirect } from "next/navigation";
+import { BadgeCheck, HandCoins, Wallet } from "lucide-react";
 import { auth } from "@/server/auth";
 import { db } from "@/lib/db";
 import { formatINR } from "@/lib/money";
@@ -11,8 +12,12 @@ import {
   PayReimbursementForm,
   ReturnCashForm,
 } from "@/components/finance-forms";
+import { StatusBadge } from "@/components/status-badge";
 
 export const dynamic = "force-dynamic";
+
+const emptyState =
+  "rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500";
 
 export default async function FinancePage({
   params,
@@ -41,96 +46,222 @@ export default async function FinancePage({
   ]);
   const canPay = can(member.role, "reimbursement:pay");
 
+  const owedPaise = reimbursements.reduce(
+    (sum, r) => sum + Math.max(0, r.remainingPaise),
+    0,
+  );
+  const unpaidCount = reimbursements.filter((r) => r.remainingPaise > 0).length;
+  const openAdvances = advances.filter((a) => a.status === "OPEN");
+  const openAdvancePaise = openAdvances.reduce(
+    (sum, a) => sum + Math.max(0, a.remainingPaise),
+    0,
+  );
+  const pendingConfirmations = advances.reduce(
+    (sum, a) =>
+      sum + a.settlements.filter((s) => s.status === "PENDING_CONFIRMATION").length,
+    0,
+  );
+
+  const stats = [
+    {
+      label: "Reimbursements owed",
+      value: formatINR(owedPaise),
+      detail:
+        unpaidCount === 0
+          ? "Nothing outstanding"
+          : `across ${unpaidCount} unpaid ${unpaidCount === 1 ? "claim" : "claims"}`,
+      icon: HandCoins,
+      tone: "bg-sky-100 text-sky-700",
+    },
+    {
+      label: "Open advances remaining",
+      value: formatINR(openAdvancePaise),
+      detail:
+        openAdvances.length === 0
+          ? "No cash out with members"
+          : `still to account for in ${openAdvances.length} open ${openAdvances.length === 1 ? "advance" : "advances"}`,
+      icon: Wallet,
+      tone: "bg-amber-100 text-amber-700",
+    },
+    {
+      label: "Awaiting confirmation",
+      value: String(pendingConfirmations),
+      detail:
+        pendingConfirmations === 0
+          ? "No cash returns to confirm"
+          : "cash returns need finance to confirm receipt",
+      icon: BadgeCheck,
+      tone: "bg-emerald-100 text-emerald-700",
+    },
+  ];
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <h1 className="text-2xl font-bold">Reimbursements & cash advances</h1>
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <h1 className="text-3xl font-bold tracking-tight">
+        Reimbursements &amp; cash advances
+      </h1>
+      <p className="mt-1 text-slate-600">
+        What the workspace owes members, and cash handed out that still has to be
+        accounted for.
+      </p>
 
-      <h2 className="mt-8 font-semibold">Reimbursements owed</h2>
-      <div className="mt-3 space-y-3">
-        {reimbursements.length === 0 && (
-          <p className="rounded-xl bg-white p-4 text-slate-600">
-            None yet. Approve an expense, then generate its reimbursement from the expense page.
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-2xl font-bold">{stat.value}</p>
+              <p className="text-sm font-medium text-slate-700">{stat.label}</p>
+              <p className="text-sm text-slate-500">{stat.detail}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Reimbursements owed</h2>
+          <p className="text-sm text-slate-500">
+            {formatINR(owedPaise)} outstanding
           </p>
-        )}
-        {reimbursements.map((r) => (
-          <article key={r.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">
-                {r.beneficiary.name ?? r.beneficiary.email} — {r.expense.merchant ?? r.expense.description}
-              </span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">
-                {r.status.replaceAll("_", " ")}
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Due {formatINR(r.amountPaise)} · paid {formatINR(r.paidPaise)} · remaining{" "}
-              {formatINR(r.remainingPaise)}
-            </p>
-            {canPay && r.remainingPaise > 0 && (
-              <div className="mt-3">
-                <PayReimbursementForm
-                  workspaceId={workspaceId}
-                  reimbursementId={r.id}
-                  remainingRupees={(r.remainingPaise / 100).toFixed(2)}
-                />
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
-
-      <h2 className="mt-10 font-semibold">Cash advances</h2>
-      {canPay && (
-        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <CreateAdvanceForm
-            workspaceId={workspaceId}
-            members={members.map((m) => ({
-              userId: m.userId,
-              label: m.user.name ?? m.user.email,
-            }))}
-          />
         </div>
-      )}
-      <div className="mt-3 space-y-3">
-        {advances.length === 0 && (
-          <p className="rounded-xl bg-white p-4 text-slate-600">No cash advances yet.</p>
+        {reimbursements.length === 0 ? (
+          <p className={`mt-4 ${emptyState}`}>
+            None yet. Approve an expense, then generate its reimbursement from
+            the expense page.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {reimbursements.map((r) => (
+              <li key={r.id} className="py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="min-w-0 font-medium">
+                    {r.beneficiary.name ?? r.beneficiary.email}
+                    <span className="font-normal text-slate-500">
+                      {" "}
+                      — {r.expense.merchant ?? r.expense.description}
+                    </span>
+                  </p>
+                  <StatusBadge status={r.status} />
+                </div>
+                <dl className="mt-3 grid max-w-md grid-cols-3 gap-3 text-sm">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Due</dt>
+                    <dd className="mt-0.5 font-semibold">{formatINR(r.amountPaise)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Paid</dt>
+                    <dd className="mt-0.5 font-semibold text-emerald-700">{formatINR(r.paidPaise)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Remaining</dt>
+                    <dd className="mt-0.5 font-semibold">{formatINR(r.remainingPaise)}</dd>
+                  </div>
+                </dl>
+                {canPay && r.remainingPaise > 0 && (
+                  <div className="mt-4 rounded-xl bg-slate-50 p-4">
+                    <PayReimbursementForm
+                      workspaceId={workspaceId}
+                      reimbursementId={r.id}
+                      remainingRupees={(r.remainingPaise / 100).toFixed(2)}
+                    />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
-        {advances.map((a) => (
-          <article key={a.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">
-                {formatINR(a.amountPaise)} to {a.receivedBy.name ?? a.receivedBy.email}
-              </span>
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{a.status}</span>
-            </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {a.purpose} · given by {a.givenBy.name ?? a.givenBy.email} · remaining to account
-              for: <strong>{formatINR(a.remainingPaise)}</strong>
-            </p>
-            <ul className="mt-2 space-y-1 text-sm text-slate-700">
-              {a.settlements.map((s) => (
-                <li key={s.id} className="flex flex-wrap items-center gap-2">
-                  {s.type.replaceAll("_", " ")} {formatINR(s.amountPaise)} ·{" "}
-                  {s.status.replaceAll("_", " ")}
-                  {s.note && ` · ${s.note}`}
-                  {canPay && s.status === "PENDING_CONFIRMATION" && (
-                    <ConfirmSettlementButtons workspaceId={workspaceId} settlementId={s.id} />
-                  )}
-                </li>
-              ))}
-            </ul>
-            {a.status === "OPEN" && (
-              <div className="mt-3">
-                <ReturnCashForm workspaceId={workspaceId} advanceId={a.id} />
-                <p className="mt-1 text-xs text-slate-500">
-                  Cash returns need confirmation by finance/treasurer — the person returning
-                  cash cannot confirm it themselves.
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-semibold">Cash advances</h2>
+          <p className="text-sm text-slate-500">
+            {formatINR(openAdvancePaise)} still to account for
+          </p>
+        </div>
+
+        {canPay && (
+          <div className="mt-4 rounded-xl bg-slate-50 p-4">
+            <h3 className="mb-3 text-sm font-semibold">Give a cash advance</h3>
+            <CreateAdvanceForm
+              workspaceId={workspaceId}
+              members={members.map((m) => ({
+                userId: m.userId,
+                label: m.user.name ?? m.user.email,
+              }))}
+            />
+          </div>
+        )}
+
+        {advances.length === 0 ? (
+          <p className={`mt-4 ${emptyState}`}>
+            No cash advances yet.
+            {canPay ? " Give one above when a member needs cash up front." : ""}
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {advances.map((a) => (
+              <li key={a.id} className="py-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-medium">
+                    {formatINR(a.amountPaise)}{" "}
+                    <span className="font-normal text-slate-500">
+                      to {a.receivedBy.name ?? a.receivedBy.email}
+                    </span>
+                  </p>
+                  <StatusBadge status={a.status} />
+                </div>
+                <p className="mt-1 text-sm text-slate-600">
+                  {a.purpose} · given by {a.givenBy.name ?? a.givenBy.email} ·
+                  remaining to account for:{" "}
+                  <strong className="text-slate-900">
+                    {formatINR(a.remainingPaise)}
+                  </strong>
                 </p>
-              </div>
-            )}
-          </article>
-        ))}
-      </div>
+                {a.settlements.length > 0 && (
+                  <ul className="mt-3 space-y-2 text-sm text-slate-700">
+                    {a.settlements.map((s) => (
+                      <li
+                        key={s.id}
+                        className="flex flex-wrap items-center gap-x-2 gap-y-1.5"
+                      >
+                        <span className="font-medium">
+                          {s.type.replaceAll("_", " ")}
+                        </span>
+                        <span>{formatINR(s.amountPaise)}</span>
+                        <StatusBadge status={s.status} />
+                        {s.note && <span className="text-slate-500">· {s.note}</span>}
+                        {canPay && s.status === "PENDING_CONFIRMATION" && (
+                          <ConfirmSettlementButtons
+                            workspaceId={workspaceId}
+                            settlementId={s.id}
+                          />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {a.status === "OPEN" && (
+                  <div className="mt-4 rounded-xl bg-slate-50 p-4">
+                    <ReturnCashForm workspaceId={workspaceId} advanceId={a.id} />
+                    <p className="mt-2 text-xs text-slate-500">
+                      Cash returns need confirmation by finance/treasurer — the
+                      person returning cash cannot confirm it themselves.
+                    </p>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

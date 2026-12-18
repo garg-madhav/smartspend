@@ -14,10 +14,10 @@ export function AuthShell({
 }) {
   return (
     <main className="grid min-h-screen lg:grid-cols-2">
-      <section className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col">
+      <section className="relative hidden overflow-hidden bg-gradient-to-br from-slate-950 via-emerald-950 to-sky-950 p-12 text-white lg:flex lg:flex-col">
         <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-500/20 blur-3xl" />
         <Link href="/" className="relative flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 font-bold">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 font-bold shadow-lg shadow-emerald-500/30">
             ₹
           </span>
           <span className="text-lg font-bold">SmartSpend</span>

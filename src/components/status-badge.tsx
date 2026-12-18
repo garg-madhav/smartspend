@@ -10,6 +10,13 @@ const STYLES: Record<string, string> = {
   MATCHED: "bg-emerald-100 text-emerald-800",
   UNMATCHED: "bg-amber-100 text-amber-800",
   IGNORED: "bg-slate-200 text-slate-600",
+  PENDING_CONFIRMATION: "bg-amber-100 text-amber-800",
+  CONFIRMED: "bg-emerald-100 text-emerald-800",
+  POSTED: "bg-sky-100 text-sky-800",
+  REVERSED: "bg-slate-200 text-slate-600",
+  OK: "bg-emerald-100 text-emerald-800",
+  WARNING: "bg-amber-100 text-amber-800",
+  OVER: "bg-red-100 text-red-800",
 };
 
 export function StatusBadge({ status }: { status: string }) {

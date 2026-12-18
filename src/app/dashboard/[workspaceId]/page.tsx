@@ -67,49 +67,53 @@ export default async function WorkspacePage({
       value: String(t.pendingCount),
       icon: Clock,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-amber-100 text-amber-700",
+      tone: "bg-gradient-to-br from-amber-400 to-orange-500 text-white",
     },
     {
       label: "Approved spend",
       value: formatINR(t.approvedPaise),
       icon: Wallet,
       href: `/dashboard/${workspaceId}/reports`,
-      tone: "bg-emerald-100 text-emerald-700",
+      tone: "bg-gradient-to-br from-emerald-400 to-teal-600 text-white",
     },
     {
       label: "Reimbursements due",
       value: formatINR(t.reimbursementOutstandingPaise),
       icon: HandCoins,
       href: `/dashboard/${workspaceId}/finance`,
-      tone: "bg-sky-100 text-sky-700",
+      tone: "bg-gradient-to-br from-sky-400 to-indigo-500 text-white",
     },
     {
       label: "Verification flags",
       value: String(t.openFlags),
       icon: ShieldAlert,
       href: `/dashboard/${workspaceId}/expenses`,
-      tone: "bg-red-100 text-red-700",
+      tone: "bg-gradient-to-br from-rose-400 to-red-500 text-white",
     },
   ];
 
   return (
     <main className="mx-auto max-w-5xl px-6 py-10">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 p-6 text-white shadow-lg shadow-emerald-600/20 sm:p-8">
+        <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+        <div className="absolute -bottom-20 right-32 h-40 w-40 rounded-full bg-amber-300/20 blur-2xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">
             {membership.workspace.name}
           </h1>
-          <p className="mt-1 text-slate-600">
+          <p className="mt-1 text-emerald-50">
             {membership.role.replaceAll("_", " ")} · {membership.workspace.currency} ·
             claimed {formatINR(t.claimedPaise)}, approved {t.approvalRatePercent}%
           </p>
         </div>
         <Link
           href={`/dashboard/${workspaceId}/expenses/new`}
-          className="flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 font-medium text-white shadow-sm transition hover:bg-emerald-700"
+          className="flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50"
         >
           <Plus className="h-4 w-4" /> New expense
         </Link>
+        </div>
       </div>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -182,7 +186,7 @@ export default async function WorkspacePage({
               const name = m.user.name ?? m.user.email;
               return (
                 <li key={m.id} className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-800">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-sky-500 text-xs font-bold text-white">
                     {initials(name)}
                   </span>
                   <span className="min-w-0 flex-1">

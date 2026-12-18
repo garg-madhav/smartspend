@@ -6,6 +6,7 @@ import { HttpError } from "@/server/workspaces";
 import { listExpenses } from "@/server/expenses";
 import { OfflineQueue } from "@/components/offline-queue";
 import { StatusBadge } from "@/components/status-badge";
+import { CategoryIcon } from "@/components/category-chip";
 
 export const dynamic = "force-dynamic";
 
@@ -45,8 +46,9 @@ export default async function ExpensesPage({
         )}
         {expenses.map((e) => (
           <Link key={e.id} href={`/dashboard/${workspaceId}/expenses/${e.id}`} className="block rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow">
-            <div className="flex items-center justify-between">
-              <span className="font-medium">{e.merchant ?? e.description}</span>
+            <div className="flex items-center gap-3">
+              <CategoryIcon category={e.category?.name} />
+              <span className="min-w-0 flex-1 truncate font-medium">{e.merchant ?? e.description}</span>
               <span className="font-semibold">{formatINR(e.claimedAmountPaise)}</span>
             </div>
             <p className="mt-1 text-sm text-slate-600">

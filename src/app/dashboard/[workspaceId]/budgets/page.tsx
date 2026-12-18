@@ -1,10 +1,20 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
+import { AlertTriangle, PiggyBank, Target } from "lucide-react";
 import { auth } from "@/server/auth";
 import { formatINR } from "@/lib/money";
 import { BudgetForm } from "@/components/budget-bank-forms";
+import { StatusBadge } from "@/components/status-badge";
 import { listBudgets } from "@/server/budgets-bank";
 import { listCategories } from "@/server/expenses";
+
+export const dynamic = "force-dynamic";
+
+const emptyState =
+  "rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500";
+
+function formatDate(d: Date) {
+  return d.toISOString().slice(0, 10);
+}
 
 export default async function BudgetsPage({
   params,
@@ -19,63 +29,133 @@ export default async function BudgetsPage({
     listCategories(session.user.id, workspaceId),
   ]);
 
+  const totalLimitPaise = budgets.reduce((sum, b) => sum + b.limitPaise, 0);
+  const totalSpentPaise = budgets.reduce((sum, b) => sum + b.spentPaise, 0);
+  const atRisk = budgets.filter((b) => b.level !== "OK").length;
+
+  const stats = [
+    {
+      label: "Budgets tracked",
+      value: String(budgets.length),
+      detail: budgets.length === 0 ? "Create your first below" : "across all categories",
+      icon: Target,
+      tone: "bg-sky-100 text-sky-700",
+    },
+    {
+      label: "Spent against budgets",
+      value: formatINR(totalSpentPaise),
+      detail: `of ${formatINR(totalLimitPaise)} in limits`,
+      icon: PiggyBank,
+      tone: "bg-emerald-100 text-emerald-700",
+    },
+    {
+      label: "Near or over limit",
+      value: String(atRisk),
+      detail: atRisk === 0 ? "All budgets are on track" : "at 80% or more of their limit",
+      icon: AlertTriangle,
+      tone: atRisk === 0 ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700",
+    },
+  ];
+
   return (
-    <main className="mx-auto max-w-3xl px-6 py-10">
-      <Link href={`/dashboard/${workspaceId}`} className="text-sm text-emerald-700">
-        ← Workspace
-      </Link>
-      <h1 className="mt-2 text-2xl font-bold">Budgets</h1>
-      <p className="mt-1 text-sm text-slate-600">
+    <main className="mx-auto max-w-5xl px-6 py-10">
+      <h1 className="text-3xl font-bold tracking-tight">Budgets</h1>
+      <p className="mt-1 text-slate-600">
         Spent counts approved amounts (not claims) inside the budget period.
       </p>
 
-      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-3 font-semibold">New budget</h2>
+      <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div
+              key={stat.label}
+              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <span className={`inline-flex rounded-xl p-2 ${stat.tone}`}>
+                <Icon className="h-5 w-5" />
+              </span>
+              <p className="mt-3 text-2xl font-bold">{stat.value}</p>
+              <p className="text-sm font-medium text-slate-700">{stat.label}</p>
+              <p className="text-sm text-slate-500">{stat.detail}</p>
+            </div>
+          );
+        })}
+      </div>
+
+      <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-semibold">New budget</h2>
+        <p className="mb-4 mt-1 text-sm text-slate-500">
+          Pick a category (or all of them), set a limit and the period it covers.
+        </p>
         <BudgetForm workspaceId={workspaceId} categories={categories} />
       </section>
 
-      <div className="mt-6 space-y-3">
-        {budgets.length === 0 && <p className="text-slate-500">No budgets yet.</p>}
-        {budgets.map((b) => (
-          <article key={b.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div className="flex justify-between">
-              <div>
-                <h3 className="font-semibold">{b.name}</h3>
-                <p className="text-sm text-slate-500">
-                  {b.category?.name ?? "All categories"} · {b.period.toLowerCase()}
-                </p>
-              </div>
-              <span
-                className={
-                  b.level === "OVER"
-                    ? "font-semibold text-red-600"
-                    : b.level === "WARNING"
-                      ? "font-semibold text-amber-600"
-                      : "font-semibold text-emerald-700"
-                }
-              >
-                {b.level}
-              </span>
-            </div>
-            <div className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100">
-              <div
-                className={
-                  b.level === "OVER"
-                    ? "h-full bg-red-500"
-                    : b.level === "WARNING"
-                      ? "h-full bg-amber-500"
-                      : "h-full bg-emerald-500"
-                }
-                style={{ width: `${Math.min(100, b.percentUsed)}%` }}
-              />
-            </div>
-            <p className="mt-2 text-sm text-slate-600">
-              {formatINR(b.spentPaise)} of {formatINR(b.limitPaise)} used ({b.percentUsed}%) ·{" "}
-              {formatINR(b.remainingPaise)} remaining
-            </p>
-          </article>
-        ))}
-      </div>
+      <section className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-semibold">Your budgets</h2>
+        {budgets.length === 0 ? (
+          <p className={`mt-4 ${emptyState}`}>
+            No budgets yet. Create one above to start tracking spend against a
+            limit.
+          </p>
+        ) : (
+          <ul className="mt-2 divide-y divide-slate-100">
+            {budgets.map((b) => (
+              <li key={b.id} className="py-4">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold">{b.name}</h3>
+                    <p className="text-sm text-slate-500">
+                      {b.category?.name ?? "All categories"} ·{" "}
+                      {b.period.toLowerCase()} · {formatDate(b.startsOn)} to{" "}
+                      {formatDate(b.endsOn)}
+                    </p>
+                  </div>
+                  <StatusBadge status={b.level} />
+                </div>
+                <div
+                  className="mt-3 h-3 overflow-hidden rounded-full bg-slate-100"
+                  role="progressbar"
+                  aria-valuenow={Math.min(100, b.percentUsed)}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`${b.name}: ${b.percentUsed}% used`}
+                >
+                  <div
+                    className={
+                      b.level === "OVER"
+                        ? "h-full rounded-full bg-red-500"
+                        : b.level === "WARNING"
+                          ? "h-full rounded-full bg-amber-500"
+                          : "h-full rounded-full bg-emerald-500"
+                    }
+                    style={{ width: `${Math.min(100, b.percentUsed)}%` }}
+                  />
+                </div>
+                <div className="mt-2 flex flex-wrap justify-between gap-2 text-sm text-slate-600">
+                  <span>
+                    <strong className="text-slate-900">
+                      {formatINR(b.spentPaise)}
+                    </strong>{" "}
+                    of {formatINR(b.limitPaise)} used ({b.percentUsed}%)
+                  </span>
+                  <span
+                    className={
+                      b.remainingPaise < 0
+                        ? "font-medium text-red-600"
+                        : "font-medium text-emerald-700"
+                    }
+                  >
+                    {b.remainingPaise < 0
+                      ? `${formatINR(-b.remainingPaise)} over`
+                      : `${formatINR(b.remainingPaise)} remaining`}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

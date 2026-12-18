@@ -5,7 +5,26 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wide text-slate-500";
+
+function Labelled({
+  label,
+  children,
+  className = "",
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <label className={`block space-y-1.5 ${className}`}>
+      <span className={labelCls}>{label}</span>
+      {children}
+    </label>
+  );
+}
 
 async function postJson(url: string, body: unknown) {
   const res = await fetch(url, {
@@ -26,7 +45,7 @@ export function CreateAccountForm({ workspaceId }: { workspaceId: string }) {
   const [error, setError] = useState<string | null>(null);
   return (
     <form
-      className="grid gap-2 sm:grid-cols-4"
+      className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1.4fr_10rem_11rem_auto]"
       onSubmit={async (e) => {
         e.preventDefault();
         setError(null);
@@ -43,15 +62,23 @@ export function CreateAccountForm({ workspaceId }: { workspaceId: string }) {
         }
       }}
     >
-      <input className={field} placeholder="Account name, e.g. HDFC Current" value={name} onChange={(e) => setName(e.target.value)} required />
-      <select className={field} value={type} onChange={(e) => setType(e.target.value)}>
-        {["CASH", "BANK", "WALLET", "CARD"].map((t) => (
-          <option key={t} value={t}>{t}</option>
-        ))}
-      </select>
-      <input className={field} placeholder="Opening balance ₹" value={opening} onChange={(e) => setOpening(e.target.value)} inputMode="decimal" />
-      <button className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white">Add account</button>
-      {error && <p className="text-sm text-red-600 sm:col-span-4">{error}</p>}
+      <Labelled label="Account name">
+        <input className={field} placeholder="e.g. HDFC Current" value={name} onChange={(e) => setName(e.target.value)} required />
+      </Labelled>
+      <Labelled label="Account type">
+        <select className={field} value={type} onChange={(e) => setType(e.target.value)}>
+          {["CASH", "BANK", "WALLET", "CARD"].map((t) => (
+            <option key={t} value={t}>{t.charAt(0) + t.slice(1).toLowerCase()}</option>
+          ))}
+        </select>
+      </Labelled>
+      <Labelled label="Opening balance (₹)">
+        <input className={field} placeholder="0" value={opening} onChange={(e) => setOpening(e.target.value)} inputMode="decimal" />
+      </Labelled>
+      <button className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700">
+        Add account
+      </button>
+      {error && <p className="text-sm text-red-600 sm:col-span-2 lg:col-span-4">{error}</p>}
     </form>
   );
 }
@@ -74,7 +101,7 @@ export function AccountTransactionForm({
   if (accounts.length === 0) return null;
   return (
     <form
-      className="grid gap-2 sm:grid-cols-3"
+      className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-3"
       onSubmit={async (e) => {
         e.preventDefault();
         setError(null);
@@ -93,30 +120,40 @@ export function AccountTransactionForm({
         }
       }}
     >
-      <select className={field} value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-        {accounts.map((a) => (
-          <option key={a.id} value={a.id}>{a.name}</option>
-        ))}
-      </select>
-      <select className={field} value={kind} onChange={(e) => setKind(e.target.value)}>
-        <option value="INCOME">Income into account</option>
-        <option value="EXPENSE">Expense from account</option>
-        <option value="TRANSFER">Transfer to another account</option>
-      </select>
-      {kind === "TRANSFER" ? (
-        <select className={field} value={toAccountId} onChange={(e) => setToAccountId(e.target.value)} required>
-          <option value="">Destination account</option>
-          {accounts.filter((a) => a.id !== accountId).map((a) => (
+      <Labelled label="Account">
+        <select className={field} value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+          {accounts.map((a) => (
             <option key={a.id} value={a.id}>{a.name}</option>
           ))}
         </select>
-      ) : (
-        <span />
+      </Labelled>
+      <Labelled label="Transaction type">
+        <select className={field} value={kind} onChange={(e) => setKind(e.target.value)}>
+          <option value="INCOME">Income into account</option>
+          <option value="EXPENSE">Expense from account</option>
+          <option value="TRANSFER">Transfer to another account</option>
+        </select>
+      </Labelled>
+      {kind === "TRANSFER" && (
+        <Labelled label="Destination account">
+          <select className={field} value={toAccountId} onChange={(e) => setToAccountId(e.target.value)} required>
+            <option value="">Choose destination…</option>
+            {accounts.filter((a) => a.id !== accountId).map((a) => (
+              <option key={a.id} value={a.id}>{a.name}</option>
+            ))}
+          </select>
+        </Labelled>
       )}
-      <input className={field} placeholder="Amount ₹" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
-      <input className={field} placeholder="Description" value={description} onChange={(e) => setDescription(e.target.value)} required />
-      <button className="rounded-lg bg-slate-900 px-3 py-2 text-sm font-medium text-white">Record</button>
-      {error && <p className="text-sm text-red-600 sm:col-span-3">{error}</p>}
+      <Labelled label="Amount (₹)">
+        <input className={field} placeholder="e.g. 10000" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+      </Labelled>
+      <Labelled label="Description">
+        <input className={field} placeholder="e.g. Sponsor payment received" value={description} onChange={(e) => setDescription(e.target.value)} required />
+      </Labelled>
+      <button className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-slate-700">
+        Record transaction
+      </button>
+      {error && <p className="text-sm text-red-600 sm:col-span-2 lg:col-span-3">{error}</p>}
     </form>
   );
 }
@@ -133,7 +170,7 @@ export function ReverseEntryButton({
   return (
     <span>
       <button
-        className="rounded-lg border border-slate-300 px-2 py-1 text-xs"
+        className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium transition hover:border-red-300 hover:text-red-700"
         onClick={async () => {
           setError(null);
           try {

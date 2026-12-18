@@ -5,7 +5,28 @@ import { useRouter } from "next/navigation";
 import { rupeesToPaise } from "@/lib/money";
 
 const field =
-  "w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100";
+const labelCls =
+  "block text-xs font-semibold uppercase tracking-wide text-slate-500";
+const primaryBtn =
+  "rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700";
+
+function Labelled({
+  label,
+  children,
+  className = "",
+}: {
+  label: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <label className={`block space-y-1.5 ${className}`}>
+      <span className={labelCls}>{label}</span>
+      {children}
+    </label>
+  );
+}
 
 async function postJson(url: string, body: unknown) {
   const res = await fetch(url, {
@@ -47,7 +68,7 @@ export function PayReimbursementForm({
   const [method, setMethod] = useState("UPI");
   return (
     <form
-      className="flex flex-wrap gap-2"
+      className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () =>
@@ -58,13 +79,17 @@ export function PayReimbursementForm({
         );
       }}
     >
-      <input className={field + " w-32"} value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" aria-label="Amount in rupees" />
-      <select className={field + " w-auto"} value={method} onChange={(e) => setMethod(e.target.value)}>
-        {["UPI", "CASH", "BANK_TRANSFER", "CARD", "OTHER"].map((m) => (
-          <option key={m} value={m}>{m.replaceAll("_", " ")}</option>
-        ))}
-      </select>
-      <button className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white">Pay</button>
+      <Labelled label="Amount (₹)" className="w-36">
+        <input className={field} value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
+      </Labelled>
+      <Labelled label="Paid via" className="w-44">
+        <select className={field} value={method} onChange={(e) => setMethod(e.target.value)}>
+          {["UPI", "CASH", "BANK_TRANSFER", "CARD", "OTHER"].map((m) => (
+            <option key={m} value={m}>{m.replaceAll("_", " ")}</option>
+          ))}
+        </select>
+      </Labelled>
+      <button className={primaryBtn}>Pay</button>
       {error && <p className="w-full text-sm text-red-600">{error}</p>}
     </form>
   );
@@ -83,7 +108,7 @@ export function CreateAdvanceForm({
   const [purpose, setPurpose] = useState("");
   return (
     <form
-      className="grid gap-2 sm:grid-cols-4"
+      className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_10rem_1.4fr_auto]"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -97,15 +122,21 @@ export function CreateAdvanceForm({
         });
       }}
     >
-      <select className={field} value={receivedById} onChange={(e) => setReceivedById(e.target.value)}>
-        {members.map((m) => (
-          <option key={m.userId} value={m.userId}>{m.label}</option>
-        ))}
-      </select>
-      <input className={field} placeholder="Amount ₹" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
-      <input className={field} placeholder="Purpose, e.g. Fest event" value={purpose} onChange={(e) => setPurpose(e.target.value)} required />
-      <button className="rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white">Give advance</button>
-      {error && <p className="text-sm text-red-600 sm:col-span-4">{error}</p>}
+      <Labelled label="Give cash to">
+        <select className={field} value={receivedById} onChange={(e) => setReceivedById(e.target.value)}>
+          {members.map((m) => (
+            <option key={m.userId} value={m.userId}>{m.label}</option>
+          ))}
+        </select>
+      </Labelled>
+      <Labelled label="Amount (₹)">
+        <input className={field} placeholder="e.g. 5000" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+      </Labelled>
+      <Labelled label="Purpose">
+        <input className={field} placeholder="e.g. Fest event purchases" value={purpose} onChange={(e) => setPurpose(e.target.value)} required />
+      </Labelled>
+      <button className={primaryBtn}>Give advance</button>
+      {error && <p className="text-sm text-red-600 sm:col-span-2 lg:col-span-4">{error}</p>}
     </form>
   );
 }
@@ -121,7 +152,7 @@ export function ReturnCashForm({
   const [amount, setAmount] = useState("");
   return (
     <form
-      className="flex gap-2"
+      className="flex flex-wrap items-end gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         run(async () => {
@@ -133,9 +164,13 @@ export function ReturnCashForm({
         });
       }}
     >
-      <input className={field + " w-32"} placeholder="Return ₹" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
-      <button className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-sm">Record cash return</button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      <Labelled label="Cash returned (₹)" className="w-40">
+        <input className={field} placeholder="e.g. 500" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+      </Labelled>
+      <button className="shrink-0 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium transition hover:border-emerald-400 hover:text-emerald-700">
+        Record cash return
+      </button>
+      {error && <p className="w-full text-sm text-red-600">{error}</p>}
     </form>
   );
 }
@@ -153,11 +188,11 @@ export function ConfirmSettlementButtons({
       postJson(`/api/workspaces/${workspaceId}/settlements/${settlementId}/confirm`, { approve }),
     );
   return (
-    <span className="inline-flex gap-2">
-      <button className="rounded-lg bg-emerald-600 px-2 py-1 text-xs font-medium text-white" onClick={() => decide(true)}>
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <button className="rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white transition hover:bg-emerald-700" onClick={() => decide(true)}>
         Confirm received
       </button>
-      <button className="rounded-lg bg-red-600 px-2 py-1 text-xs font-medium text-white" onClick={() => decide(false)}>
+      <button className="rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-medium text-red-700 transition hover:bg-red-50" onClick={() => decide(false)}>
         Reject
       </button>
       {error && <span className="text-xs text-red-600">{error}</span>}
@@ -177,7 +212,7 @@ export function GenerateReimbursementsButton({
   return (
     <span>
       <button
-        className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white"
+        className="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-slate-700"
         onClick={() =>
           run(async () => {
             await postJson(`/api/workspaces/${workspaceId}/expenses/${expenseId}/reimbursements`, {});
