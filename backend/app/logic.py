@@ -217,3 +217,8 @@ def otp_valid(code_hash: str, stored_hash: str, expires_at_ts: int, now_ts: int,
     if code_hash != stored_hash:
         return False, "Wrong code. Please check and try again."
     return True, "Verified"
+
+
+def new_password_ok(password: str) -> bool:
+    """Password rule for register + reset: 8 to 128 characters."""
+    return 8 <= len(password) <= 128

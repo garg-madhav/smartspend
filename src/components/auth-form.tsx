@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -149,6 +150,13 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       >
         {isSubmitting ? "Please wait…" : mode === "register" ? "Create account" : "Sign in"}
       </button>
+      {mode === "login" && (
+        <p className="text-right text-sm">
+          <Link className="font-semibold text-emerald-300" href="/forgot-password">
+            Forgot password?
+          </Link>
+        </p>
+      )}
       {mode === "login" && showVerifyHelp && (
         <button type="button" onClick={requestCodeFromLogin} className="w-full text-sm font-semibold text-emerald-300">
           Email not verified? Send me a verification code

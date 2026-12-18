@@ -155,3 +155,13 @@ export const matchBankTransactionSchema = z.object({
   ignore: z.boolean().optional(),
   note: z.string().trim().max(500).optional(),
 });
+
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+});
+
+export const resetPasswordSchema = z.object({
+  email: z.string().trim().toLowerCase().email(),
+  code: z.string().regex(/^\d{6}$/, "Enter the 6-digit code"),
+  newPassword: z.string().min(8, "Password must be at least 8 characters").max(128),
+});

@@ -105,3 +105,9 @@ def test_otp_rules():
     assert logic.otp_valid("h", "h", 1000, 1500, 0, False)[0] is False  # expired
     assert logic.otp_valid("h", "h", 1000, 500, 5, False)[0] is False   # too many tries
     assert logic.otp_valid("h", "h", 1000, 500, 0, True)[0] is False    # already used
+
+
+def test_new_password_rule():
+    assert logic.new_password_ok("short") is False
+    assert logic.new_password_ok("12345678") is True
+    assert logic.new_password_ok("x" * 129) is False
