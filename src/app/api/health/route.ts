@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { emailConfigured } from "@/server/email";
 
 export const dynamic = "force-dynamic";
 
@@ -8,7 +9,7 @@ export async function GET() {
   // the Python backend and OTP email are wired up after a redeploy.
   const wiring = {
     python: Boolean(process.env.PYTHON_API_URL),
-    email: Boolean(process.env.RESEND_API_KEY),
+    email: emailConfigured(),
   };
   try {
     await db.$queryRaw`SELECT 1`;

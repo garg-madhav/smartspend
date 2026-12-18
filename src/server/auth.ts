@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { authConfig } from "./auth.config";
 import { db } from "@/lib/db";
 import { loginSchema } from "@/lib/validation";
+import { emailConfigured } from "./email";
 
 /**
  * Auth.js with email + password for now.
@@ -27,7 +28,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const ok = await bcrypt.compare(parsed.data.password, user.passwordHash);
         if (!ok) return null;
         // Once email sending is configured, unverified accounts cannot sign in.
-        if (process.env.RESEND_API_KEY && !user.emailVerified) return null;
+        if (emailConfigured() && !user.emailVerified) return null;
 
         return { id: user.id, email: user.email, name: user.name };
       },
