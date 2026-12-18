@@ -6,6 +6,7 @@ import { can } from "@/lib/permissions";
 import { HttpError } from "@/server/workspaces";
 import { getExpenseDetail } from "@/server/approvals";
 import { ApprovalForm, CommentForm, PaymentForm } from "@/components/expense-actions";
+import { GenerateReimbursementsButton } from "@/components/finance-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -79,8 +80,10 @@ export default async function ExpenseDetailPage({
       </div>
       {duePaise != null && (
         <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-3 text-sm">
-          Reimbursement due to submitter (before Phase 4 payments):{" "}
-          <strong>{formatINR(duePaise)}</strong>
+          Reimbursement due to submitter: <strong>{formatINR(duePaise)}</strong>{" "}
+          {can(member.role, "reimbursement:pay") && duePaise > 0 && (
+            <GenerateReimbursementsButton workspaceId={workspaceId} expenseId={expenseId} />
+          )}
         </p>
       )}
 

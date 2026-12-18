@@ -47,6 +47,12 @@ model User {
   comments         ExpenseComment[] @relation("CommentAuthor")
   paymentsMade     Payment[] @relation("PaymentPayer")
   paymentsCreated  Payment[] @relation("PaymentCreator")
+  reimbursementsOwed Reimbursement[] @relation("ReimbursementBeneficiary")
+  reimbursementPayments ReimbursementPayment[] @relation("ReimbursementPayer")
+  advancesGiven    CashAdvance[] @relation("AdvanceGivenBy")
+  advancesReceived CashAdvance[] @relation("AdvanceReceivedBy")
+  settlementsCreated CashAdvanceSettlement[] @relation("SettlementCreator")
+  settlementsConfirmed CashAdvanceSettlement[] @relation("SettlementConfirmer")
   auditLogs      AuditLog[]
 }
 
@@ -136,6 +142,8 @@ model Expense {
   approvalHistory ExpenseApprovalHistory[]
   comments    ExpenseComment[]
   allocations PaymentAllocation[]
+  reimbursements Reimbursement[]
+  advanceSettlements CashAdvanceSettlement[]
 
   @@unique([workspaceId, clientId])
   @@index([workspaceId, status, expenseDate])
@@ -277,6 +285,8 @@ model Payment {
   payer       User?               @relation("PaymentPayer", fields: [payerUserId], references: [id])
   createdBy   User                @relation("PaymentCreator", fields: [createdById], references: [id])
   allocations PaymentAllocation[]
+  reimbursements Reimbursement[]
+  advanceSettlements CashAdvanceSettlement[]
 
   @@index([workspaceId, paidAt])
 }
@@ -296,4 +306,109 @@ model PaymentAllocation {
 
   @@index([workspaceId, expenseId])
   @@index([paymentId])
+}
+
+enum ReimbursementStatus {
+  PENDING
+  PARTIALLY_PAID
+  PAID
+  CANCELLED
+}
+
+// Money the workspace owes a member for an approved expense they paid personally.
+// Amount is the total due; ReimbursementPayment rows track partial payments.
+model Reimbursement {
+  id               String              @id @default(cuid())
+  workspaceId      String
+  expenseId        String
+  beneficiaryUserId String
+  amountPaise      Int
+  status           ReimbursementStatus @default(PENDING)
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  expense     Expense                @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  beneficiary User                   @relation("ReimbursementBeneficiary", fields: [beneficiaryUserId], references: [id])
+  payments    ReimbursementPayment[]
+
+  @@unique([expenseId, beneficiaryUserId])
+  @@index([workspaceId, status])
+  @@index([workspaceId, beneficiaryUserId])
+}
+
+model ReimbursementPayment {
+  id              String        @id @default(cuid())
+  workspaceId     String
+  reimbursementId String
+  amountPaise     Int
+  method          PaymentMethod
+  reference       String?
+  paidById        String
+  paidAt          DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+
+  reimbursement Reimbursement @relation(fields: [reimbursementId], references: [id], onDelete: Cascade)
+  paidBy        User          @relation("ReimbursementPayer", fields: [paidById], references: [id])
+
+  @@index([workspaceId, reimbursementId])
+}
+
+enum CashAdvanceStatus {
+  OPEN
+  SETTLED
+}
+
+// Cash handed to a member before spending, e.g. ₹5,000 for an event.
+model CashAdvance {
+  id           String            @id @default(cuid())
+  workspaceId  String
+  givenById    String
+  receivedById String
+  amountPaise  Int
+  purpose      String
+  status       CashAdvanceStatus @default(OPEN)
+  givenAt      DateTime          @default(now())
+  settledAt    DateTime?
+  createdAt    DateTime          @default(now())
+
+  givenBy     User                    @relation("AdvanceGivenBy", fields: [givenById], references: [id])
+  receivedBy  User                    @relation("AdvanceReceivedBy", fields: [receivedById], references: [id])
+  settlements CashAdvanceSettlement[]
+
+  @@index([workspaceId, status])
+  @@index([workspaceId, receivedById])
+}
+
+enum SettlementType {
+  EXPENSE // spent from the advance (linked expense)
+  CASH_RETURN // physical cash handed back — needs confirmation by the receiver
+  ADJUSTMENT // finance correction, with note
+}
+
+enum SettlementStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  REJECTED
+}
+
+model CashAdvanceSettlement {
+  id           String           @id @default(cuid())
+  workspaceId  String
+  advanceId    String
+  type         SettlementType
+  amountPaise  Int
+  expenseId    String?
+  note         String?
+  status       SettlementStatus @default(CONFIRMED)
+  createdById  String
+  confirmedById String?
+  confirmedAt  DateTime?
+  createdAt    DateTime         @default(now())
+
+  advance     CashAdvance @relation(fields: [advanceId], references: [id], onDelete: Cascade)
+  expense     Expense?    @relation(fields: [expenseId], references: [id], onDelete: SetNull)
+  createdBy   User        @relation("SettlementCreator", fields: [createdById], references: [id])
+  confirmedBy User?       @relation("SettlementConfirmer", fields: [confirmedById], references: [id])
+
+  @@index([workspaceId, advanceId, status])
 }

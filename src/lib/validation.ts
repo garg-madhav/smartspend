@@ -80,6 +80,25 @@ export const expenseCommentSchema = z.object({
   body: z.string().trim().min(1).max(1000),
 });
 
+export const payReimbursementSchema = z.object({
+  amountPaise: z.number().int().positive(),
+  method: z.enum(["CASH", "UPI", "BANK_TRANSFER", "CARD", "OTHER"]),
+  reference: z.string().trim().max(120).optional(),
+});
+
+export const createCashAdvanceSchema = z.object({
+  receivedById: z.string().cuid(),
+  amountPaise: z.number().int().positive(),
+  purpose: z.string().trim().min(3).max(300),
+});
+
+export const createSettlementSchema = z.object({
+  type: z.enum(["EXPENSE", "CASH_RETURN", "ADJUSTMENT"]),
+  amountPaise: z.number().int().positive(),
+  expenseId: z.string().cuid().optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
 export const updateMemberRoleSchema = z.object({
   memberId: z.string().cuid(),
   role: z.enum(["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),
