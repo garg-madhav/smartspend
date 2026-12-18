@@ -49,6 +49,12 @@ export default async function WorkspacePage({
           className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium"
         >
           Reimbursements & advances
+        </a>{" "}
+        <a
+          href={`/dashboard/${workspaceId}/accounts`}
+          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium"
+        >
+          Accounts & ledger
         </a>
       </p>
 

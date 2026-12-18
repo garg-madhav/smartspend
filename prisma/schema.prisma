@@ -53,6 +53,7 @@ model User {
   advancesReceived CashAdvance[] @relation("AdvanceReceivedBy")
   settlementsCreated CashAdvanceSettlement[] @relation("SettlementCreator")
   settlementsConfirmed CashAdvanceSettlement[] @relation("SettlementConfirmer")
+  journalEntries   JournalEntry[] @relation("JournalCreator")
   auditLogs      AuditLog[]
 }
 
@@ -411,4 +412,95 @@ model CashAdvanceSettlement {
   confirmedBy User?       @relation("SettlementConfirmer", fields: [confirmedById], references: [id])
 
   @@index([workspaceId, advanceId, status])
+}
+
+enum LedgerAccountType {
+  ASSET
+  LIABILITY
+  EQUITY
+  INCOME
+  EXPENSE
+}
+
+// Chart of accounts. Balances are DERIVED from journal lines, never stored.
+model LedgerAccount {
+  id          String            @id @default(cuid())
+  workspaceId String
+  code        String
+  name        String
+  type        LedgerAccountType
+  createdAt   DateTime          @default(now())
+
+  lines            JournalLine[]
+  financialAccount FinancialAccount?
+
+  @@unique([workspaceId, code])
+  @@index([workspaceId, type])
+}
+
+enum FinancialAccountType {
+  CASH
+  BANK
+  WALLET
+  CARD
+}
+
+// A real money account (cash box, bank, wallet, card), backed by a ledger account.
+model FinancialAccount {
+  id                  String               @id @default(cuid())
+  workspaceId         String
+  name                String
+  type                FinancialAccountType
+  currency            String               @default("INR")
+  openingBalancePaise Int                  @default(0)
+  ledgerAccountId     String               @unique
+  isActive            Boolean              @default(true)
+  createdAt           DateTime             @default(now())
+
+  ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+
+  @@index([workspaceId])
+}
+
+enum JournalEntryStatus {
+  POSTED
+  REVERSED
+}
+
+// Posted entries are immutable. Corrections are reversal entries.
+model JournalEntry {
+  id           String             @id @default(cuid())
+  workspaceId  String
+  entryDate    DateTime           @default(now())
+  description  String
+  status       JournalEntryStatus @default(POSTED)
+  sourceType   String? // e.g. OPENING_BALANCE, INCOME, TRANSFER, EXPENSE_APPROVAL
+  sourceId     String?
+  reversalOfId String?            @unique
+  createdById  String
+  createdAt    DateTime           @default(now())
+
+  reversalOf JournalEntry?  @relation("JournalReversal", fields: [reversalOfId], references: [id])
+  reversedBy JournalEntry?  @relation("JournalReversal")
+  createdBy  User           @relation("JournalCreator", fields: [createdById], references: [id])
+  lines      JournalLine[]
+
+  @@index([workspaceId, entryDate])
+  @@index([workspaceId, sourceType, sourceId])
+}
+
+model JournalLine {
+  id              String @id @default(cuid())
+  workspaceId     String
+  journalEntryId  String
+  ledgerAccountId String
+  debitPaise      Int    @default(0)
+  creditPaise     Int    @default(0)
+  memo            String?
+
+  journalEntry  JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  ledgerAccount LedgerAccount @relation(fields: [ledgerAccountId], references: [id])
+
+  @@index([workspaceId, ledgerAccountId])
+  @@index([journalEntryId])
 }

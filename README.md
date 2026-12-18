@@ -20,7 +20,7 @@ ledger, reports).
 | Expenses, categories, receipt upload (private S3) + AI extraction | ✅ Implemented (needs PostgreSQL + S3 env; AI optional — see docs/phase-2.md) |
 | Approvals (claimed vs approved), payment allocations, comments | ✅ Implemented (see docs/phase-3.md) |
 | Reimbursements (partial payments), cash advances & settlement | ✅ Implemented (see docs/phase-4.md) |
-| Financial accounts, double-entry accounting | 📋 Planned (Phase 5) |
+| Financial accounts, double-entry ledger, trial balance | ✅ Implemented (see docs/phase-5.md) |
 | Offline-first sync | 📋 Planned (Phase 6) |
 | Cash verification / fraud detection | 📋 Planned (Phase 7) |
 | Budgets, bank import, reconciliation | 📋 Planned (Phase 8) |

@@ -99,6 +99,19 @@ export const createSettlementSchema = z.object({
   note: z.string().trim().max(500).optional(),
 });
 
+export const createFinancialAccountSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  type: z.enum(["CASH", "BANK", "WALLET", "CARD"]),
+  openingBalancePaise: z.number().int().min(0).default(0),
+});
+
+export const accountTransactionSchema = z.object({
+  kind: z.enum(["INCOME", "EXPENSE", "TRANSFER"]),
+  amountPaise: z.number().int().positive(),
+  description: z.string().trim().min(3).max(300),
+  toAccountId: z.string().cuid().optional(), // for TRANSFER
+});
+
 export const updateMemberRoleSchema = z.object({
   memberId: z.string().cuid(),
   role: z.enum(["OWNER", "ADMIN", "FINANCE_MANAGER", "APPROVER", "MEMBER", "VIEWER"]),

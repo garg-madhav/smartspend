@@ -56,6 +56,20 @@ export async function createWorkspace(userId: string, name: string, currency = "
       data: { workspaceId: workspace.id, userId, role: "OWNER" },
     });
     await tx.workspaceSettings.create({ data: { workspaceId: workspace.id } });
+    await tx.ledgerAccount.createMany({
+      data: [
+        { code: "1000", name: "Cash", type: "ASSET" },
+        { code: "1010", name: "Bank", type: "ASSET" },
+        { code: "1020", name: "Wallet", type: "ASSET" },
+        { code: "1100", name: "Cash Advances Receivable", type: "ASSET" },
+        { code: "2000", name: "Reimbursements Payable", type: "LIABILITY" },
+        { code: "2010", name: "Accounts Payable", type: "LIABILITY" },
+        { code: "2100", name: "Card Payable", type: "LIABILITY" },
+        { code: "3000", name: "Owner Equity", type: "EQUITY" },
+        { code: "4000", name: "Income", type: "INCOME" },
+        { code: "5000", name: "Operating Expenses", type: "EXPENSE" },
+      ].map((a) => ({ workspaceId: workspace.id, ...a, type: a.type as never })),
+    });
     await tx.category.createMany({
       data: ["Travel", "Food", "Equipment", "Software", "Venue", "Printing", "Other"].map(
         (name) => ({ workspaceId: workspace.id, name }),
